@@ -1,1110 +1,3247 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
+<!doctype html>
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>智慧班級分組系統</title>
-    
-    <!-- 載入 Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- 載入 React -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    
-    <!-- 載入 Babel -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bee 老師智慧班級經營系統 V3.7</title>
+<style>
+/* =========================================================
+   1. Design Tokens & Base Reset (100% Offline, Modern UI)
+   ========================================================= */
+:root {
+  --bg-page: #f3f6fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --text-main: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-light: #e2e8f0;
+  --border-mid: #cbd5e1;
 
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
+  --primary-text: #3730a3;
+
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 8px -1px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 40px -8px rgba(15, 23, 42, 0.18);
+  --transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 1400px;
+  padding: 20px 24px 36px;
+  background: var(--bg-page);
+  color: var(--text-main);
+  font: 15px/1.6 "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p { margin: 0 0 10px; }
+h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 0; display: flex; align-items: center; gap: 8px; }
+h2 { font-size: 18px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+h3 { font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
+small, footer { color: var(--text-muted); font-size: 13px; }
+b { color: var(--primary-text); }
+hr { border: 0; border-top: 1px solid var(--border-light); margin: 16px 0; }
+
+/* Inline SVG Icon Utility */
+.ico {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =========================================================
+   2. Header, Navigation & Layout Structure
+   ========================================================= */
+header, nav, .row, footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+header.topbar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 12px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+nav.tabs {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 6px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-xs);
+  gap: 6px;
+}
+
+nav.tabs button {
+  flex: 1 1 110px;
+  justify-content: center;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+}
+nav.tabs button:hover:not(.on) {
+  background: var(--bg-hover);
+  color: var(--text-main);
+  box-shadow: none;
+}
+nav.tabs button.on {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+}
+
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 295px;
+  gap: 18px;
+  align-items: start;
+}
+section.half {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+article, aside {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  min-width: 0;
+}
+
+aside {
+  position: sticky;
+  top: 16px;
+}
+
+footer {
+  margin-top: 18px;
+  padding: 10px 6px;
+  justify-content: space-between;
+}
+
+.row { margin: 10px 0; }
+.row.tight { margin: 6px 0; gap: 7px; }
+.end { margin-left: auto; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+.pill.accent {
+  background: var(--primary-soft);
+  border-color: #c7d2fe;
+  color: var(--primary-text);
+}
+.pill.warn {
+  background: var(--warn-soft);
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.size-card {
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
+  border: 1px solid #dbe2ff;
+}
+.balance-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+  font-size: 13.5px;
+}
+.gender-select {
+  padding: 4px 8px;
+  font-size: 13.5px;
+  min-height: 32px;
+  border-radius: var(--radius-sm);
+}
+
+/* =========================================================
+   3. Controls, Buttons, Inputs & Tables
+   ========================================================= */
+button, input, textarea, select {
+  font: inherit;
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  border: 1px solid var(--border-mid);
+  max-width: 100%;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition), transform var(--transition);
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+input[type="number"] { width: 92px; font-variant-numeric: tabular-nums; }
+input[type="checkbox"] { width: 18px; height: 18px; vertical-align: middle; accent-color: var(--primary); cursor: pointer; }
+textarea { width: 100%; resize: vertical; line-height: 1.5; }
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--primary-text);
+  background: var(--primary-soft);
+  border: 1px solid #dbe2ff;
+  min-height: 38px;
+  user-select: none;
+}
+button:hover:not(:disabled) {
+  background: #e0e7ff;
+  border-color: #a5b4fc;
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+button.primary, button.on {
+  color: #ffffff;
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+}
+button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+button.ghost {
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-color: var(--border-light);
+}
+button.ghost:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-main);
+  border-color: var(--border-mid);
+}
+
+button.warn, button.danger {
+  color: #b91c1c;
+  background: var(--danger-soft);
+  border-color: #fecaca;
+}
+button.warn:hover:not(:disabled), button.danger:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+button.amber {
+  color: #92400e;
+  background: var(--warn-soft);
+  border-color: #fde68a;
+}
+button.amber:hover:not(:disabled) {
+  background: #fef3c7;
+}
+
+button.sm {
+  padding: 5px 10px;
+  font-size: 13px;
+  min-height: 32px;
+  border-radius: var(--radius-sm);
+}
+
+.alert-box {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  margin: 10px 0;
+  border: 1px solid transparent;
+}
+.alert-box.warn {
+  color: #9a3412;
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+.alert-box.ok {
+  color: #065f46;
+  background: var(--success-soft);
+  border-color: #a7f3d0;
+  font-weight: 600;
+}
+.alert-box.info {
+  color: #1e40af;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.scroll { overflow-x: auto; max-width: 100%; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  background: var(--bg-subtle);
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+}
+td {
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+  padding: 9px 8px;
+  vertical-align: middle;
+}
+tbody tr:hover { background: var(--bg-subtle); }
+
+details {
+  margin: 10px 0;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+}
+summary {
+  cursor: pointer;
+  color: var(--primary-text);
+  font-weight: 700;
+  user-select: none;
+}
+
+.rule-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  margin: 7px 0;
+  font-size: 14px;
+}
+
+/* =========================================================
+   4. Classroom Floorplan & Seating Cards
+   ========================================================= */
+.layout-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+}
+
+.room-shell {
+  background:
+    radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 18px 18px,
+    #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  min-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.room-bar {
+  text-align: center;
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  font-size: 14px;
+}
+.room-bar-wrap {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: center;
+}
+.room-bar.board {
+  background: linear-gradient(135deg, #1e3a34, #284b43);
+  color: #f8fafc;
+  box-shadow: inset 0 -3px 0 #78552b, var(--shadow-xs);
+  width: 100%;
+  margin: 0 auto;
+}
+.room-bar.back {
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px dashed var(--border-mid);
+  font-size: 13px;
+  padding: 5px 14px;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.room-grid {
+  display: grid;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.group {
+  background: var(--c, #eef2ff);
+  border: 1px solid var(--b, #c7d2fe);
+  border-top: 4px solid var(--a, #4f46e5);
+  border-radius: var(--radius-lg);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition), box-shadow var(--transition), outline var(--transition);
+  position: relative;
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+.group-title {
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--text-main);
+}
+.group-count {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--text-secondary);
+}
+.group-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-turn {
+  min-height: 24px;
+  padding: 1px 6px;
+  font-size: 13px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: var(--text-secondary);
+}
+.btn-turn:hover:not(:disabled) {
+  background: #ffffff;
+  color: var(--primary);
+}
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  color: var(--text-main);
+}
+.tag-chip.star {
+  background: #fefce8;
+  border-color: #fde047;
+  color: #854d0e;
+}
+.leader-star {
+  color: #d97706;
+  font-size: 0.9em;
+}
+.stage-card {
+  text-align: center;
+  max-width: 900px;
+  margin: 5vh auto;
+  padding: clamp(24px, 5vw, 56px);
+}
+.stage-names {
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 2.1;
+  color: var(--text-main);
+  margin: 22px 0 30px;
+  word-spacing: 0.35em;
+}
+.reveal-strip {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(24px, 3.2vw, 48px);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  background: rgba(253, 249, 238, 0.96);
+  color: #92400e;
+  z-index: 300;
+}
+
+.group.conflict {
+  outline: 2px solid #ea580c;
+  outline-offset: 2px;
+}
+
+.group.layout-movable {
+  cursor: grab;
+}
+.group.layout-movable:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.group.layout-picked {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(79, 70, 229, 0.16);
+}
+.group.over-slot {
+  outline: 3px dashed var(--primary);
+  outline-offset: 2px;
+}
+
+.empty-slot {
+  border: 2px dashed #cbd5e1;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.55);
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.empty-slot:hover, .empty-slot.over-slot {
+  border-color: var(--primary);
+  background: rgba(238, 242, 255, 0.85);
+  color: var(--primary);
+}
+
+.activity-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  border-radius: var(--radius-md);
+  min-height: 60px;
+  pointer-events: none;
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.seats.row-mode {
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+}
+
+.seat {
+  background: #ffffff;
+  color: var(--text-main);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: 10px;
+  padding: 7px 5px;
+  min-height: 48px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.seat:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.14);
+}
+.seat .sno {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.seat.empty-seat {
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.65);
+  border-style: dashed;
+  font-weight: 500;
+  font-size: 13px;
+}
+.seat.pick {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+}
+.seat.pick .sno {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.seat.locked {
+  border: 2px solid #d97706;
+  background: #fffdf5;
+}
+.seat.over {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  background: var(--primary-soft);
+}
+
+.group-meta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* =========================================================
+   5. Student Projection Mode (High Contrast, Clean)
+   ========================================================= */
+body.project {
+  background: #fdf9ee;
+  max-width: none;
+  padding: 14px 18px;
+}
+body.project header.topbar {
+  background: #ffffff;
+  border-color: #eadfc5;
+  margin-bottom: 12px;
+  padding: 10px 16px;
+}
+body.project article {
+  padding: 12px;
+  border-color: #eadfc5;
+  background: #fffdf7;
+}
+body.project .room-shell {
+  background: #fffcf2;
+  border-color: #efe4ca;
+  padding: 14px;
+}
+body.project .room-bar.board {
+  background: linear-gradient(135deg, #214e3f, #1a3f33);
+  font-size: 18px;
+  padding: 10px;
+}
+body.project .seat {
+  font-size: clamp(18px, 1.75vw, 30px);
+  min-height: 58px;
+  padding: 8px 6px;
+  cursor: default;
+}
+body.project .seat:hover {
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  transform: none;
+}
+body.project .seat .sno {
+  font-size: 0.68em;
+}
+body.project .group-title {
+  font-size: clamp(15px, 1.2vw, 20px);
+}
+
+/* =========================================================
+   6. Custom Modal & Toast Notifications (Zero Native Alerts)
+   ========================================================= */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  z-index: 120;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 200;
+  animation: fadeIn 0.16s ease-out;
+}
+.modal-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 440px;
+  padding: 22px 24px;
+  animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.modal-title {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0 0 8px;
+  color: var(--text-main);
+}
+.modal-body {
+  font-size: 14.5px;
+  color: var(--text-secondary);
+  margin: 0 0 16px;
+  white-space: pre-line;
+}
+.modal-input {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  font-size: 15px;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+/* =========================================================
+   7. Responsive & Print Styles
+   ========================================================= */
+@media (max-width: 1020px) {
+  section, section.half { grid-template-columns: 1fr; }
+  aside { position: static; }
+  body { padding: 12px; }
+  article, aside { padding: 14px; }
+}
+
+@media (max-width: 600px) {
+  header.topbar { padding: 10px 12px; }
+  h1 { font-size: 18px; }
+  nav.tabs button { flex: 1 1 30%; font-size: 13px; padding: 8px 6px; }
+}
+
+@media print {
+  @page { size: landscape; margin: 8mm; }
+  body { padding: 0; background: #ffffff; }
+  nav, .hide, aside, footer, #toast, #modal-root, .layout-toolbar, .btn-turn { display: none !important; }
+  section { display: block; }
+  article { border: 0; box-shadow: none; padding: 0; }
+  .room-shell { border: 0; background: #ffffff; padding: 4px; min-width: 0; }
+  .group { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .room-bar.board { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .scroll { overflow: visible; }
+  body.project .seat { font-size: 17px; min-height: 44px; }
+}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-800">
-    
-    <div id="root"></div>
-
-    <script type="text/babel">
-        const { useState, useEffect, useRef } = React;
-
-        const iconPaths = {
-            Users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-            UserPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>',
-            Ban: '<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>',
-            LayoutGrid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
-            RotateCcw: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
-            AlertCircle: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
-            Trash2: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
-            Wand2: '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>',
-            MapPin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
-            Link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
-            Plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
-            Minus: '<line x1="5" y1="12" x2="19" y2="12"/>',
-            Shuffle: '<polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>',
-            GitMerge: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
-            Upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
-            FileText: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/>',
-            Calculator: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/><path d="M8 18h.01"/><path d="M12 14h.01"/><path d="M12 18h.01"/>',
-            CheckCircle2: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
-            Download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
-            FolderOpen: '<path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/>'
-        };
-
-        const Icon = ({ name, className }) => {
-            if (!iconPaths[name]) return null;
-            return <svg className={className} dangerouslySetInnerHTML={{__html: iconPaths[name]}} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />;
-        };
-
-        const Card = ({ children, className = "" }) => <div className={`bg-white rounded-2xl shadow-sm border border-slate-200 ${className}`}>{children}</div>;
-        const CardHeader = ({ children, className = "" }) => <div className={`p-4 border-b border-slate-100 ${className}`}>{children}</div>;
-        const CardTitle = ({ children, className = "" }) => <h3 className={`text-lg font-bold text-slate-800 ${className}`}>{children}</h3>;
-        const CardContent = ({ children, className = "" }) => <div className={`p-4 ${className}`}>{children}</div>;
-
-        const shuffleArray = (array) => {
-          const newArr = [...array];
-          for (let i = newArr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
-          }
-          return newArr;
-        };
-
-        function SeatingPlanner() {
-          const [viewMode, setViewMode] = useState('teacher'); 
-          const [activeTab, setActiveTab] = useState('input');
-          const [students, setStudents] = useState([]);
-          const [groupCapacities, setGroupCapacities] = useState([5, 5, 4, 4, 4]); 
-          const [constraints, setConstraints] = useState([]); 
-          const [algorithm, setAlgorithm] = useState('stratified'); 
-          const [groups, setGroups] = useState([]);
-          
-          const [newStudent, setNewStudent] = useState({ seatNumber: '', name: '', score: '', gender: 'M' });
-          const [bulkInput, setBulkInput] = useState('');
-          const [constraintInput, setConstraintInput] = useState({ s1: '', s2: '', type: 'ban', targetGroup: 1 });
-          
-          const [isCalculating, setIsCalculating] = useState(false);
-          const [toastMessage, setToastMessage] = useState('');
-          const [fakeInputList, setFakeInputList] = useState('');
-          const [importMode, setImportMode] = useState('replace');
-          const [isConfirmingClear, setIsConfirmingClear] = useState(false);
-          const [swapSource, setSwapSource] = useState(null); // 用於手動微調的來源學生
-          
-          const toastTimerRef = useRef(null);
-          const calculationTimerRef = useRef(null);
-
-          // 📂 初始化：從 LocalStorage 讀取資料
-          useEffect(() => {
-            try {
-              const savedData = localStorage.getItem('ClassSeatingData');
-              if (savedData) {
-                const parsed = JSON.parse(savedData);
-                if (parsed.students && parsed.students.length > 0) setStudents(parsed.students);
-                if (parsed.groupCapacities) setGroupCapacities(parsed.groupCapacities);
-                if (parsed.constraints) setConstraints(parsed.constraints);
-              }
-            } catch (e) {
-              console.error("讀取存檔失敗", e);
-            }
-          }, []);
-
-          // 💾 資料變動時：寫入 LocalStorage
-          useEffect(() => {
-             const dataToSave = { students, groupCapacities, constraints };
-             localStorage.setItem('ClassSeatingData', JSON.stringify(dataToSave));
-          }, [students, groupCapacities, constraints]);
-
-          const showToast = (msg) => {
-             setToastMessage(msg);
-             if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-             toastTimerRef.current = setTimeout(() => setToastMessage(''), 3000);
-          };
-
-          // 📥 匯出資料為 JSON 檔案
-          const exportData = () => {
-             if (students.length === 0) {
-                 showToast('目前沒有資料可以匯出喔！');
-                 return;
-             }
-             const dataToSave = { students, groupCapacities, constraints };
-             const blob = new Blob([JSON.stringify(dataToSave, null, 2)], { type: "application/json" });
-             const url = URL.createObjectURL(blob);
-             const a = document.createElement('a');
-             a.href = url;
-             a.download = `班級分組存檔_${new Date().toISOString().slice(0,10)}.json`;
-             a.click();
-             URL.revokeObjectURL(url);
-             showToast('📥 存檔已下載！');
-          };
-
-          // 📂 讀取 JSON 存檔
-          const importData = (event) => {
-             const file = event.target.files[0];
-             if (!file) return;
-             const reader = new FileReader();
-             reader.onload = (e) => {
-                try {
-                   const parsed = JSON.parse(e.target.result);
-                   if (parsed.students) setStudents(parsed.students);
-                   if (parsed.groupCapacities) setGroupCapacities(parsed.groupCapacities);
-                   if (parsed.constraints) setConstraints(parsed.constraints);
-                   setGroups([]); 
-                   showToast('📂 存檔讀取成功！');
-                } catch (error) {
-                   showToast('❌ 檔案格式錯誤，讀取失敗');
-                }
-             };
-             reader.readAsText(file);
-             event.target.value = ''; 
-          };
-
-          const handleClearData = () => {
-              if (!isConfirmingClear) {
-                  setIsConfirmingClear(true);
-                  setTimeout(() => setIsConfirmingClear(false), 3000);
-                  showToast('⚠️ 再次點擊以確認清除所有資料');
-              } else {
-                  localStorage.removeItem('ClassSeatingData');
-                  setStudents([]);
-                  setConstraints([]);
-                  setGroups([]);
-                  setIsConfirmingClear(false);
-                  showToast('🗑️ 本機資料已完全清除');
-              }
-          };
-
-          // 📋 複製結果名單
-          const copyResultsToClipboard = () => {
-             if (groups.length === 0) return;
-             let text = "📋 本次分組名單：\n\n";
-             groups.forEach(g => {
-                text += `【第 ${g.id} 組】\n`;
-                text += g.members.map(m => `${m.seatNumber}號 ${m.name}`).join('、') + '\n\n';
-             });
-             
-             const textArea = document.createElement("textarea");
-             textArea.value = text;
-             document.body.appendChild(textArea);
-             textArea.select();
-             try {
-                document.execCommand('copy');
-                showToast('✅ 名單已複製！可直接貼上至 LINE 或群組');
-             } catch (err) {
-                showToast('❌ 複製失敗，請手動選取複製');
-             }
-             document.body.removeChild(textArea);
-          };
-
-          const parseAttendanceNames = (text) => {
-            const tokens = text.replace(/[,，]/g, ' ').split(/\s+/).map(v => v.trim()).filter(Boolean);
-            const result = new Set();
-            for (let i = 0; i < tokens.length; i++) {
-              if (/^\d+$/.test(tokens[i]) && tokens[i + 1]) result.add(tokens[i]);
-              else result.add(tokens[i]);
-            }
-            return result;
-          };
-
-          const getRosterForRun = () => {
-            if (viewMode !== 'student' || !fakeInputList.trim()) return students;
-            const tokens = parseAttendanceNames(fakeInputList);
-            const active = students.filter(s => tokens.has(String(s.seatNumber)) || tokens.has(String(s.name)));
-            if (!active.length) {
-              showToast('找不到相符的座號或姓名，將使用完整名單');
-              return students;
-            }
-            return active;
-          };
-
-          const addStudent = () => {
-            const score = Number(newStudent.score);
-            if (!newStudent.seatNumber.trim() || !newStudent.name.trim() || !newStudent.score || !Number.isInteger(score) || score <= 0) {
-                showToast('請填寫完整：座號、姓名、排名');
-                return;
-            }
-            if (students.some(s => String(s.seatNumber) === String(newStudent.seatNumber).trim())) {
-                showToast('座號已存在，請確認名單');
-                return;
-            }
-            const id = Date.now();
-            setStudents([...students, { ...newStudent, seatNumber: newStudent.seatNumber.trim(), name: newStudent.name.trim(), id, score }].sort((a,b)=>a.score-b.score));
-            setNewStudent({ seatNumber: '', name: '', score: '', gender: 'M' });
-            showToast('已加入學生');
-          };
-
-          const deleteStudent = (id) => {
-            setStudents(students.filter(s => s.id !== id));
-            setConstraints(constraints.filter(c => String(c.s1) !== String(id) && String(c.s2) !== String(id)));
-            setGroups([]);
-          };
-
-          // 🚀 升級版：智慧正則解析 (支援無空格連續貼上)
-          const handleBulkImport = () => {
-            if (!bulkInput.trim()) return;
-            const parsedStudents = [];
-            const seenSeats = new Set();
-            let invalidCount = 0;
-
-            // 邏輯: (\d+)座號 -> ([^\d]+?)姓名 -> (\d+)排名 -> ([男女MFmfGIRLboy]*)性別
-            const regex = /(\d+)\s*([^\d]+?)\s*(\d+)\s*([男女MFmfGIRLboy]*)(?=\s*\d|$)/gi;
-            const normalizedInput = bulkInput.replace(/[,，。、]/g, ' ');
-            const matches = [...normalizedInput.matchAll(regex)];
-
-            if (matches.length > 0) {
-              matches.forEach(match => {
-                const seatNumber = match[1].trim();
-                const name = match[2].trim();
-                const score = Number(match[3]);
-                let gender = 'M'; 
-                
-                const gInput = match[4] ? match[4].toUpperCase().trim() : '';
-                if (['F', '女', 'GIRL'].includes(gInput)) gender = 'F';
-
-                if (!isNaN(score) && Number.isInteger(score) && score > 0 && !seenSeats.has(seatNumber)) {
-                  parsedStudents.push({ id: Date.now() + Math.random(), seatNumber, name, score, gender });
-                  seenSeats.add(seatNumber);
-                } else {
-                  invalidCount++;
-                }
-              });
-            }
-
-            if (parsedStudents.length > 0) {
-              const base = importMode === 'replace' ? [] : students;
-              const existingSeats = new Set(base.map(s => String(s.seatNumber)));
-              const duplicates = parsedStudents.filter(s => existingSeats.has(String(s.seatNumber)));
-              
-              if (duplicates.length && importMode === 'append') {
-                showToast(`有 ${duplicates.length} 筆座號重複，未匯入重複資料`);
-              }
-              
-              const finalStudents = [...base, ...parsedStudents.filter(s => !existingSeats.has(String(s.seatNumber)))].sort((a,b)=>a.score-b.score);
-              setStudents(finalStudents);
-              setGroups([]); 
-              if (importMode === 'replace') setConstraints([]); 
-              setBulkInput('');
-              
-              if (!duplicates.length) {
-                 showToast(`${importMode === 'replace' ? '已取代' : '已追加'} ${parsedStudents.length} 位學生`);
-              }
-              if (invalidCount > 0) {
-                 setTimeout(() => showToast(`部分格式有誤，已略過`), 3000);
-              }
-            } else {
-              showToast('格式錯誤。請確認包含：座號 姓名 排名 性別');
-            }
-          };
-
-          const updateCapacity = (index, delta) => {
-             const newCap = [...groupCapacities];
-             if (newCap[index] + delta > 0) {
-                newCap[index] += delta;
-                setGroupCapacities(newCap);
-             }
-          };
-
-          const addGroup = () => setGroupCapacities([...groupCapacities, 4]);
-          
-          const removeGroup = (index) => {
-             if (groupCapacities.length <= 2) {
-                 showToast('至少保留兩組！');
-                 return;
-             }
-             const newCap = [...groupCapacities];
-             newCap.splice(index, 1);
-             setGroupCapacities(newCap);
-          };
-
-          const autoBalanceCapacities = () => {
-             if (students.length === 0) return;
-             const total = students.length;
-             const groups = groupCapacities.length;
-             const base = Math.floor(total / groups);
-             let remainder = total % groups;
-             
-             const newCap = Array(groups).fill(base);
-             for(let i=0; i<remainder; i++) newCap[i]++; 
-             setGroupCapacities(newCap);
-             showToast('已自動平均分配座位！');
-          };
-
-          const addConstraint = () => {
-            const s1 = constraintInput.s1; 
-            if (constraintInput.type === 'assign') {
-               const tg = Number(constraintInput.targetGroup);
-               if (!s1 || !tg) return;
-               const filteredC = constraints.filter(c => !(c.type === 'assign' && c.s1 === s1));
-               setConstraints([...filteredC, { s1, targetGroup: tg, type: 'assign' }]);
-               setConstraintInput({ ...constraintInput, s1: '' });
-               showToast('已鎖定座位');
-               return;
-            }
-
-            const s2 = constraintInput.s2;
-            if (!s1 || !s2 || s1 === s2) return;
-            const exists = constraints.some(c => c.type !== 'assign' && ((c.s1 === s1 && c.s2 === s2) || (c.s1 === s2 && c.s2 === s1)));
-            if (exists) {
-              showToast("這兩位學生已經有互動規則了！");
-              return;
-            }
-            setConstraints([...constraints, { s1, s2, type: constraintInput.type }]);
-            setConstraintInput({ ...constraintInput, s1: '', s2: '' });
-            showToast('規則已加入');
-          };
-
-          const removeConstraint = (index) => {
-            const newC = [...constraints];
-            newC.splice(index, 1);
-            setConstraints(newC);
-          };
-
-          const handleSecretToggle = () => {
-             if (viewMode === 'teacher') {
-                setActiveTab('result'); 
-                setViewMode('student');
-             } else {
-                setViewMode('teacher');
-             }
-          };
-
-          const clearGroups = () => {
-            setGroups([]);
-            setFakeInputList('');
-            setSwapSource(null);
-          };
-
-          // 🔄 計算組別的狀態與衝突
-          const applyGroupStats = (targetGroups, activeConstraints) => {
-              const newGroups = [...targetGroups];
-              newGroups.forEach(g => {
-                g.members.sort((a, b) => a.score - b.score);
-                const scoreSum = g.members.reduce((acc, m) => acc + m.score, 0);
-                const issues = [];
-                activeConstraints.forEach(c => {
-                  const g1 = newGroups.findIndex(grp => grp.members.some(m => String(m.id) === String(c.s1)));
-                  const g2 = c.type === 'assign' ? c.targetGroup - 1 : newGroups.findIndex(grp => grp.members.some(m => String(m.id) === String(c.s2)));
-                  if (g1 < 0 || g2 < 0) return;
-                  if (c.type === 'ban' && g1 === g2) issues.push(`不要同組：${getStudentName(c.s1)}、${getStudentName(c.s2)}`);
-                  if (c.type === 'pair' && g1 !== g2) issues.push(`一定要同組：${getStudentName(c.s1)}、${getStudentName(c.s2)}`);
-                  if (c.type === 'assign' && g1 !== g2) issues.push(`指定組別：${getStudentName(c.s1)} → 第 ${c.targetGroup} 組`);
-                });
-                g.stats = {
-                  avg: g.members.length ? (scoreSum / g.members.length).toFixed(1) : 0,
-                  mCount: g.members.filter(m => m.gender === 'M').length,
-                  fCount: g.members.filter(m => m.gender === 'F').length,
-                  hasConflict: issues.some(issue => issue.includes(`第 ${g.id} 組`) || g.members.some(m => issue.includes(m.name))),
-                  issues
-                };
-              });
-              return newGroups;
-          };
-
-          // 🔄 點擊學生交換座位的邏輯
-          const handleSeatClick = (groupId, studentId) => {
-             if (!swapSource) {
-                 // 選擇第一位學生
-                 if (studentId) {
-                     setSwapSource({ groupId, studentId });
-                     showToast('📍 請點擊另一位學生或空位來進行交換');
-                 } else {
-                     showToast('請先選擇要移動的學生！');
-                 }
-             } else {
-                 // 點擊同一個人，取消選擇
-                 if (swapSource.groupId === groupId && swapSource.studentId === studentId) {
-                     setSwapSource(null); 
-                     return;
-                 }
-
-                 // 執行交換
-                 let newGroups = groups.map(g => ({ ...g, members: [...g.members] }));
-                 const srcGroup = newGroups.find(g => g.id === swapSource.groupId);
-                 const destGroup = newGroups.find(g => g.id === groupId);
-                 
-                 const srcStudentIdx = srcGroup.members.findIndex(m => m.id === swapSource.studentId);
-                 const srcStudent = srcGroup.members[srcStudentIdx];
-
-                 if (studentId) {
-                     // 與另一位學生交換
-                     const destStudentIdx = destGroup.members.findIndex(m => m.id === studentId);
-                     const destStudent = destGroup.members[destStudentIdx];
-                     srcGroup.members.splice(srcStudentIdx, 1, destStudent);
-                     destGroup.members.splice(destStudentIdx, 1, srcStudent);
-                 } else {
-                     // 移動到空位
-                     if (destGroup.members.length >= destGroup.capacity) {
-                         showToast('目標組別已滿，無法移入！');
-                         setSwapSource(null);
-                         return;
-                     }
-                     srcGroup.members.splice(srcStudentIdx, 1);
-                     destGroup.members.push(srcStudent);
-                 }
-
-                 // 重新計算衝突並更新狀態
-                 const roster = getRosterForRun();
-                 const activeIds = new Set(roster.map(s => String(s.id)));
-                 const activeConstraints = constraints.filter(c => {
-                    if (c.type === 'assign') return activeIds.has(String(c.s1));
-                    return activeIds.has(String(c.s1)) && activeIds.has(String(c.s2));
-                 });
-
-                 setGroups(applyGroupStats(newGroups, activeConstraints));
-                 setSwapSource(null);
-                 showToast('🔄 座位已手動更新！');
-             }
-          };
-
-          const getStudentName = (id) => students.find(s => String(s.id) === String(id))?.name || '未知';
-
-          const generateGroups = () => {
-            const roster = getRosterForRun();
-            const totalSeats = groupCapacities.reduce((a,b)=>a+b, 0);
-            if (roster.length === 0) {
-              showToast("請先輸入學生資料！");
-              return;
-            }
-            if (totalSeats < roster.length) {
-              showToast(`座位不夠！學生有 ${roster.length} 人，但座位只有 ${totalSeats} 個。`);
-              return;
-            }
-
-            // 🛡️ 缺席防呆：過濾掉有牽涉到缺席者的規則
-            const activeIds = new Set(roster.map(s => String(s.id)));
-            const activeConstraints = constraints.filter(c => {
-               if (c.type === 'assign') return activeIds.has(String(c.s1));
-               return activeIds.has(String(c.s1)) && activeIds.has(String(c.s2));
-            });
-
-            const assignmentCounts = {};
-            activeConstraints.filter(c => c.type === 'assign').forEach(c => {
-              assignmentCounts[c.targetGroup] = (assignmentCounts[c.targetGroup] || 0) + 1;
-            });
-            const overfull = Object.entries(assignmentCounts).find(([groupNo, count]) => count > (groupCapacities[Number(groupNo) - 1] || 0));
-            if (overfull) {
-              showToast(`第 ${overfull[0]} 組的指定人數超過座位上限`);
-              return;
-            }
-
-            setIsCalculating(true);
-            setSwapSource(null);
-            
-            calculationTimerRef.current = setTimeout(() => {
-              let bestGroups = null;
-              let minIssuesCount = Infinity;
-              const maxAttempts = 20; // 核心升級：若陷入死胡同，背景自動重抽重跑最多 20 輪
-
-              for (let attempt = 0; attempt < maxAttempts; attempt++) {
-                // 1. 初始化空組別
-                let tempGroups = groupCapacities.map((cap, i) => ({
-                  id: i + 1,
-                  capacity: cap,
-                  members: [],
-                  stats: { avg: 0, mCount: 0, fCount: 0, hasConflict: false }
-                }));
-
-                // 2. 預先安插「指定組別」的學生
-                const assignedIds = new Set();
-                activeConstraints.forEach(c => {
-                   if (c.type === 'assign') {
-                      const student = roster.find(s => String(s.id) === String(c.s1));
-                      if (student && c.targetGroup >= 1 && c.targetGroup <= tempGroups.length) {
-                         tempGroups[c.targetGroup - 1].members.push(student);
-                         assignedIds.add(student.id);
-                      }
-                   }
-                });
-
-                // 3. 準備尚未被指定的學生
-                let boys = roster.filter(s => s.gender === 'M' && !assignedIds.has(s.id)).sort((a, b) => a.score - b.score);
-                let girls = roster.filter(s => s.gender === 'F' && !assignedIds.has(s.id)).sort((a, b) => a.score - b.score);
-
-                // 核心發牌函式：具備性別防護機制
-                const distribute = (list, genderStr) => {
-                   list.forEach(student => {
-                      tempGroups.sort((a, b) => {
-                         const isFullA = a.members.length >= a.capacity;
-                         const isFullB = b.members.length >= b.capacity;
-                         if (isFullA && !isFullB) return 1;
-                         if (!isFullA && isFullB) return -1;
-
-                         const limitA = Math.ceil(a.capacity / 2);
-                         const limitB = Math.ceil(b.capacity / 2);
-                         const genderCountA = a.members.filter(m => m.gender === genderStr).length;
-                         const genderCountB = b.members.filter(m => m.gender === genderStr).length;
-                         
-                         const overLimitA = genderCountA >= limitA;
-                         const overLimitB = genderCountB >= limitB;
-                         
-                         if (overLimitA && !overLimitB) return 1;
-                         if (!overLimitA && overLimitB) return -1;
-
-                         const vacancyA = a.capacity - a.members.length;
-                         const vacancyB = b.capacity - b.members.length;
-                         if (vacancyA !== vacancyB) return vacancyB - vacancyA; 
-
-                         const sumA = a.members.reduce((acc, m) => acc + m.score, 0);
-                         const sumB = b.members.reduce((acc, m) => acc + m.score, 0);
-                         return sumB - sumA;
-                      });
-                      
-                      if (tempGroups[0].members.length < tempGroups[0].capacity) {
-                          tempGroups[0].members.push(student);
-                      }
-                   });
-                };
-
-                if (algorithm === 'snake') {
-                   distribute(boys, 'M');
-                   distribute(girls, 'F');
-                } else {
-                   const maxLen = Math.max(boys.length, girls.length);
-                   let interleaved = [];
-                   for(let i=0; i<maxLen; i++){
-                      if (i < boys.length) interleaved.push(boys[i]);
-                      if (i < girls.length) interleaved.push(girls[i]);
-                   }
-                   
-                   const sliceSize = tempGroups.length; 
-                   for (let i=0; i<interleaved.length; i+=sliceSize) {
-                      let chunk = interleaved.slice(i, i+sliceSize);
-                      chunk = shuffleArray(chunk);
-                      chunk.forEach(student => distribute([student], student.gender));
-                   }
-                }
-
-                // 恢復組別順序
-                tempGroups.sort((a, b) => a.id - b.id);
-
-                // 輔助檢查能否移動
-                const canMove = (studentId, proposedGroupIdx) => {
-                   const assignRule = activeConstraints.find(c => c.type === 'assign' && String(c.s1) === String(studentId));
-                   if (assignRule) return (assignRule.targetGroup - 1) === proposedGroupIdx;
-                   return true;
-                };
-
-                let iteration = 0;
-                let hasIssue = true;
-                while (hasIssue && iteration < 300) {
-                  hasIssue = false;
-                  iteration++;
-                  
-                  const memberMap = {};
-                  tempGroups.forEach((g, gIdx) => g.members.forEach(m => memberMap[m.id] = gIdx));
-
-                  for (const constraint of activeConstraints) {
-                    if (constraint.type === 'assign') continue;
-
-                    const g1 = memberMap[constraint.s1];
-                    const g2 = memberMap[constraint.s2];
-                    if (g1 === undefined || g2 === undefined) continue;
-
-                    if (constraint.type === 'ban' && g1 === g2) {
-                      hasIssue = true;
-                      const groupIndex = g1;
-                      const studentA = tempGroups[groupIndex].members.find(m => String(m.id) === String(constraint.s1));
-                      let swapped = false;
-                      const targetIndices = shuffleArray(Array.from({length: tempGroups.length}, (_, i) => i).filter(i => i !== groupIndex));
-
-                      for (const targetGIdx of targetIndices) {
-                        const targetGroup = tempGroups[targetGIdx];
-                        const candidates = targetGroup.members.filter(m => m.gender === studentA.gender);
-                        
-                        for (const candidate of candidates) {
-                           if (canMove(studentA.id, targetGIdx) && canMove(candidate.id, groupIndex)) {
-                              tempGroups[groupIndex].members = tempGroups[groupIndex].members.filter(m => m.id !== studentA.id);
-                              targetGroup.members = targetGroup.members.filter(m => m.id !== candidate.id);
-                              targetGroup.members.push(studentA);
-                              tempGroups[groupIndex].members.push(candidate);
-                              swapped = true;
-                              break;
-                           }
-                        }
-                        if (swapped) break;
-                      }
-                    }
-
-                    if (constraint.type === 'pair' && g1 !== g2) {
-                      hasIssue = true;
-                      const student1 = tempGroups[g1].members.find(m => String(m.id) === String(constraint.s1));
-                      const student2 = tempGroups[g2].members.find(m => String(m.id) === String(constraint.s2));
-                      
-                      const swapCandidate1 = tempGroups[g1].members.find(m => 
-                        m.id !== student1.id && m.gender === student2.gender && canMove(m.id, g2)
-                      );
-                      
-                      if (swapCandidate1 && canMove(student2.id, g1)) {
-                         tempGroups[g1].members = tempGroups[g1].members.filter(m => m.id !== swapCandidate1.id);
-                         tempGroups[g2].members = tempGroups[g2].members.filter(m => m.id !== student2.id);
-                         tempGroups[g1].members.push(student2);
-                         tempGroups[g2].members.push(swapCandidate1);
-                         break; 
-                      }
-                    }
-                  }
-                }
-
-                // 評估本輪衝突數
-                const evaluatedGroups = applyGroupStats(tempGroups, activeConstraints);
-                const currentIssuesCount = evaluatedGroups.reduce((acc, g) => acc + (g.stats.issues?.length || 0), 0);
-
-                if (currentIssuesCount < minIssuesCount) {
-                  minIssuesCount = currentIssuesCount;
-                  bestGroups = evaluatedGroups;
-                }
-
-                // 只要找到 0 衝突的完美組合，立即結束重跑
-                if (currentIssuesCount === 0) {
-                  break;
-                }
-              }
-
-              setGroups(bestGroups || applyGroupStats(tempGroups, activeConstraints));
-              setIsCalculating(false);
-              if (viewMode === 'teacher') setActiveTab('result');
-            }, 800); 
-          };
-
-          const renderHeader = () => (
-            <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="flex items-center gap-3">
-                <div 
-                  onDoubleClick={handleSecretToggle}
-                  className={`p-3 rounded-2xl text-white transition-all cursor-pointer select-none shadow-md hover:scale-105 ${viewMode === 'teacher' ? 'bg-indigo-600' : 'bg-gradient-to-br from-rose-400 to-orange-500'}`}
-                >
-                  <Icon name="Wand2" className="w-8 h-8" />
-                </div>
-                <div>
-                  <h1 className="text-3xl font-extrabold text-slate-800 tracking-tight">
-                    {viewMode === 'teacher' ? '智慧分組後台' : '隨機分組小幫手'}
-                  </h1>
-                  {viewMode === 'teacher' && <p className="text-slate-500 mt-1 text-sm font-medium">雙擊左側魔杖圖示可無痕切換展示模式</p>}
-                </div>
-              </div>
-              
-              {viewMode === 'teacher' && (
-                <div className="flex bg-white p-1.5 rounded-xl shadow-sm border border-slate-200">
-                  {[
-                    { id: 'input', label: '1. 名單' },
-                    { id: 'constraints', label: '2. 座位與條件' },
-                    { id: 'result', label: '3. 結果' }
-                  ].map(tab => (
-                    <button 
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === tab.id ? 'bg-indigo-600 text-white shadow' : 'text-slate-500 hover:bg-slate-50'}`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-
-          // 共用的互動式排版渲染 (含微調換位功能)
-          const renderInteractiveGrid = (isStudentMode) => (
-             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {groups.map((group) => (
-                  <div key={group.id} className={`bg-white rounded-2xl shadow-sm border-2 overflow-hidden transition-all ${isStudentMode ? 'border-amber-100' : (group.stats.hasConflict ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200')}`}>
-                     
-                     <div className={`p-4 flex justify-between items-center border-b ${isStudentMode ? 'bg-gradient-to-r from-amber-100 to-orange-50 border-amber-100':'bg-slate-50 border-slate-200'}`}>
-                        <span className={`text-lg font-black ${isStudentMode ? 'text-amber-900' : 'text-slate-800'}`}>第 {group.id} 組</span>
-                        
-                        {!isStudentMode ? (
-                           <div className="flex gap-2 text-xs font-bold">
-                              <span className="text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">男: {group.stats.mCount}</span>
-                              <span className="text-pink-600 bg-pink-50 px-2 py-0.5 rounded border border-pink-200">女: {group.stats.fCount}</span>
-                           </div>
-                        ) : (
-                           <div className="flex gap-1">
-                              {Array.from({length: group.capacity}).map((_, i) => (
-                                <div key={i} className={`w-2.5 h-2.5 rounded-full ${i < group.members.length ? 'bg-amber-400' : 'bg-amber-200/50'}`}></div>
-                              ))}
-                           </div>
-                        )}
-                     </div>
-
-                     <div className="p-5">
-                        <div className="grid grid-cols-2 gap-3">
-                          {/* 渲染學生 */}
-                          {group.members.map(m => {
-                             const isSelected = swapSource?.studentId === m.id;
-                             return (
-                             <div 
-                                key={m.id} 
-                                onClick={() => handleSeatClick(group.id, m.id)}
-                                className={`relative flex flex-col items-center justify-center p-3 rounded-xl border shadow-sm transition-all cursor-pointer hover:shadow-md ${m.gender === 'M' ? 'bg-blue-50 border-blue-200 text-blue-900' : 'bg-pink-50 border-pink-200 text-pink-900'} ${isSelected ? 'ring-4 ring-indigo-400 transform scale-105 z-10' : ''}`}
-                             >
-                                {viewMode === 'teacher' && constraints.some(c => c.type === 'assign' && String(c.s1) === String(m.id)) && (
-                                   <Icon name="MapPin" className="absolute top-1 left-1 w-3 h-3 text-purple-500 opacity-50"/>
-                                )}
-                                <span className={`text-xs font-mono font-bold mb-0.5 opacity-70`}>{m.seatNumber}</span>
-                                <span className="font-bold text-lg text-center truncate w-full">{m.name}</span>
-                             </div>
-                          )})}
-                          
-                          {/* 渲染空位 */}
-                          {Array.from({length: Math.max(0, group.capacity - group.members.length)}).map((_,i)=>(
-                             <div 
-                                key={i} 
-                                onClick={() => handleSeatClick(group.id, null)}
-                                className={`flex items-center justify-center p-3 rounded-xl border-2 border-dashed transition-all cursor-pointer ${swapSource ? 'border-indigo-300 bg-indigo-50 hover:bg-indigo-100' : 'border-slate-200 bg-slate-50/50'}`}
-                             >
-                                <span className={`text-xs font-bold ${swapSource ? 'text-indigo-500' : 'text-slate-300'}`}>
-                                   {swapSource ? '📍 移入此位' : '空位'}
-                                </span>
-                             </div>
-                          ))}
-                        </div>
-                     </div>
-                     
-                     {!isStudentMode && (
-                        <div className="px-4 py-2 border-t border-slate-100 bg-white flex justify-between items-center text-xs text-slate-500">
-                           <span>平均排名: {group.stats.avg}</span>
-                           {group.stats.hasConflict && <span className="text-red-600 font-bold">⚠️ 人員衝突</span>}
-                        </div>
-                     )}
-                  </div>
-                ))}
-             </div>
-          );
-
-          return (
-              <div className="relative min-h-screen p-4 sm:p-6">
-              {toastMessage && (
-                 <div role="status" aria-live="polite" className="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 animate-in slide-in-from-top-4 fade-in bg-slate-800 text-white px-6 py-3 rounded-full shadow-2xl font-bold flex items-center gap-2">
-                    <Icon name="CheckCircle2" className="w-5 h-5 text-emerald-400"/> {toastMessage}
-                 </div>
-              )}
-
-              <div className="max-w-6xl mx-auto">
-                {renderHeader()}
-
-                {/* --- 學生展示模式 --- */}
-                {viewMode === 'student' && (
-                   <div className="animate-in fade-in zoom-in duration-500">
-                     {groups.length === 0 ? (
-                        <div className="max-w-2xl mx-auto bg-white p-10 rounded-3xl shadow-xl border border-amber-100 mt-10">
-                           <h2 className="text-3xl font-black text-slate-800 mb-2 text-center tracking-tight">步驟一：確認出席名單</h2>
-                           <p className="text-slate-500 mb-8 text-center">請老師貼上今日出席的學生姓名或座號</p>
-                           <textarea 
-                              className="w-full h-64 p-6 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:ring-4 focus:ring-rose-100 focus:border-rose-400 outline-none text-xl resize-none mb-8 shadow-inner hide-scrollbar transition-all font-medium leading-relaxed text-slate-700"
-                              placeholder="請在此貼上名單...&#10;1 王大明&#10;2 陳小花&#10;3 林阿強"
-                              value={fakeInputList}
-                              onChange={(e) => setFakeInputList(e.target.value)}
-                           ></textarea>
-                           <div className="flex justify-center">
-                              <button 
-                                onClick={generateGroups} disabled={isCalculating}
-                                className="px-12 py-5 bg-gradient-to-r from-rose-500 to-orange-500 text-white text-xl font-bold rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-1 active:scale-95 transition-all flex items-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed"
-                              >
-                                {isCalculating ? <><Icon name="RotateCcw" className="animate-spin w-6 h-6"/> 正在高速洗牌...</> : <><Icon name="Shuffle" className="w-6 h-6"/> 開始隨機分組</>}
-                              </button>
-                           </div>
-                        </div>
-                     ) : (
-                        <div className="space-y-8">
-                           <div className="flex justify-center gap-4">
-                              <button onClick={generateGroups} className="px-6 py-3 bg-white border-2 border-rose-200 text-rose-600 rounded-full font-bold shadow-sm hover:bg-rose-50 active:scale-95 transition-all flex items-center gap-2">
-                                <Icon name="RotateCcw" className={`w-4 h-4 ${isCalculating ? 'animate-spin' : ''}`}/> 重新洗牌
-                              </button>
-                              <button onClick={clearGroups} className="px-6 py-3 bg-slate-200/50 border-2 border-slate-200 text-slate-600 rounded-full font-bold shadow-sm hover:bg-slate-200 active:scale-95 transition-all flex items-center gap-2">
-                                <Icon name="Trash2" className="w-4 h-4"/> 重新貼上名單
-                              </button>
-                           </div>
-
-                           <div className="flex justify-center">
-                              <div className="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-full text-sm font-bold shadow-sm">
-                                 <Icon name="Wand2" className="w-4 h-4"/>
-                                 💡 提示：直接點擊兩名學生即可互換座位
-                                 {swapSource && <button onClick={() => setSwapSource(null)} className="ml-2 px-2 py-0.5 bg-white text-slate-600 rounded shadow-sm hover:bg-slate-100 text-xs border">取消</button>}
-                              </div>
-                           </div>
-
-                           {renderInteractiveGrid(true)}
-                        </div>
-                     )}
-                   </div>
-                )}
-
-                {/* --- 老師後台模式 --- */}
-                {viewMode === 'teacher' && activeTab === 'input' && (
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
-                    <Card className="lg:col-span-1 h-fit">
-                      <CardHeader className="bg-slate-50/50"><CardTitle className="flex items-center gap-2"><Icon name="UserPlus" className="w-5 h-5 text-indigo-600"/> 新增資料</CardTitle></CardHeader>
-                      <CardContent className="space-y-4">
-                        
-                        <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-3 mb-2">
-                           <label className="text-xs font-bold text-indigo-800 mb-2 block flex items-center gap-1">資料存檔與備份</label>
-                           <div className="flex gap-2 flex-wrap">
-                             <button onClick={exportData} className="flex-1 bg-white border border-indigo-200 text-indigo-600 py-1.5 px-2 rounded-lg text-xs font-bold hover:bg-indigo-100 transition-all flex justify-center items-center gap-1 shadow-sm min-w-[28%]">
-                                <Icon name="Download" className="w-3 h-3"/> 備份
-                             </button>
-                             <label className="flex-1 bg-white border border-indigo-200 text-indigo-600 py-1.5 px-2 rounded-lg text-xs font-bold hover:bg-indigo-100 transition-all flex justify-center items-center gap-1 shadow-sm cursor-pointer min-w-[28%]">
-                                <Icon name="FolderOpen" className="w-3 h-3"/> 讀取
-                                <input type="file" accept=".json" className="hidden" onChange={importData} />
-                             </label>
-                             <button onClick={handleClearData} className={`flex-1 bg-white border py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex justify-center items-center gap-1 shadow-sm min-w-[28%] ${isConfirmingClear ? 'border-red-400 text-red-600 bg-red-50' : 'border-slate-200 text-slate-500 hover:bg-slate-100'}`}>
-                                <Icon name="Trash2" className="w-3 h-3"/> {isConfirmingClear ? '確認清除' : '清空'}
-                             </button>
-                           </div>
-                           <p className="text-[10px] text-indigo-600 mt-2 leading-tight">
-                              💡 系統已啟用自動儲存，重整網頁不會遺失。若需跨裝置請下載備份檔。
-                           </p>
-                        </div>
-                        <hr className="border-slate-100" />
-
-                        <div className="space-y-3">
-                           <div className="flex gap-2">
-                             <input type="text" placeholder="座號" value={newStudent.seatNumber} onChange={e => setNewStudent({...newStudent, seatNumber: e.target.value})} className="w-1/3 p-2.5 bg-slate-50 border rounded-lg focus:ring-2 focus:ring-indigo-300 outline-none text-sm font-bold"/>
-                             <input type="text" placeholder="姓名" value={newStudent.name} onChange={e => setNewStudent({...newStudent, name: e.target.value})} className="w-2/3 p-2.5 bg-slate-50 border rounded-lg focus:ring-2 focus:ring-indigo-300 outline-none text-sm font-bold"/>
-                           </div>
-                           <div className="flex gap-2">
-                             <input type="number" placeholder="排名" value={newStudent.score} onChange={e => setNewStudent({...newStudent, score: e.target.value})} className="w-1/2 p-2.5 bg-slate-50 border rounded-lg focus:ring-2 focus:ring-indigo-300 outline-none text-sm font-bold"/>
-                             <select value={newStudent.gender} onChange={e => setNewStudent({...newStudent, gender: e.target.value})} className="w-1/2 p-2.5 bg-slate-50 border rounded-lg focus:ring-2 focus:ring-indigo-300 outline-none text-sm font-bold">
-                                <option value="M">👦 男生</option><option value="F">👧 女生</option>
-                             </select>
-                           </div>
-                           <button onClick={addStudent} className="w-full bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 active:scale-95 transition-all">加入名單</button>
-                        </div>
-                        <div className="border-t border-slate-100 my-2 pt-4">
-                           <label className="text-xs font-bold text-slate-500 mb-2 block flex items-center gap-1"><Icon name="FileText" className="w-4 h-4"/> 批量貼上 (可無空格，如：01王小明1男)</label>
-                           <div className="flex gap-2 mb-2">
-                             <select aria-label="匯入模式" value={importMode} onChange={e=>setImportMode(e.target.value)} className="flex-1 p-2 bg-white border border-slate-200 rounded-lg text-xs font-bold">
-                               <option value="replace">取代目前名單</option>
-                               <option value="append">追加至目前名單</option>
-                             </select>
-                           </div>
-                           <textarea value={bulkInput} onChange={e => setBulkInput(e.target.value)} className="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg h-32 text-sm font-mono focus:ring-2 focus:ring-indigo-300 outline-none" placeholder="1王小明1男&#10;2陳小花2女"></textarea>
-                           <button onClick={handleBulkImport} className="w-full mt-2 border-2 border-slate-200 text-slate-700 py-2.5 rounded-lg text-sm font-bold hover:bg-slate-50 active:scale-95 transition-all flex justify-center gap-2"><Icon name="Upload" className="w-4 h-4"/> 執行匯入</button>
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    <Card className="lg:col-span-2">
-                      <CardHeader className="flex justify-between items-center bg-slate-50/50">
-                         <CardTitle>真實名單 ({students.length}人)</CardTitle>
-                         <div className="flex gap-2 text-xs font-bold">
-                            <span className="text-blue-600 bg-blue-50 px-2 py-1 rounded-md border border-blue-100">男: {students.filter(s=>s.gender==='M').length}</span>
-                            <span className="text-pink-600 bg-pink-50 px-2 py-1 rounded-md border border-pink-100">女: {students.filter(s=>s.gender==='F').length}</span>
-                         </div>
-                      </CardHeader>
-                      <div className="overflow-auto max-h-[600px] bg-white">
-                         <table className="w-full text-sm text-left">
-                            <thead className="bg-slate-50 sticky top-0 border-b border-slate-100 shadow-sm z-10">
-                               <tr><th className="p-4 font-bold text-slate-500">座號</th><th className="p-4 font-bold text-slate-500">姓名</th><th className="p-4 font-bold text-slate-500">排名</th><th className="p-4 font-bold text-slate-500">性別</th><th className="p-4 text-right"></th></tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                               {students.map(s => (
-                                  <tr key={s.id} className="hover:bg-slate-50 group transition-colors">
-                                     <td className="p-4 font-mono text-slate-400">{s.seatNumber}</td>
-                                     <td className="p-4 font-bold text-slate-800">{s.name}</td>
-                                     <td className="p-4"><span className="bg-slate-100 px-2 py-1 rounded font-mono text-xs text-slate-600">#{s.score}</span></td>
-                                     <td className="p-4">
-                                        <span className={`px-2 py-1 rounded text-xs font-bold ${s.gender === 'M' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'}`}>
-                                            {s.gender==='M'?'男生':'女生'}
-                                        </span>
-                                     </td>
-                                     <td className="p-4 text-right">
-                                        <button aria-label={`刪除${s.name}`} onClick={()=>deleteStudent(s.id)} className="text-slate-300 hover:text-red-500 hover:bg-red-50 p-2 rounded-md transition-all opacity-100 sm:opacity-0 sm:group-hover:opacity-100"><Icon name="Trash2" className="w-4 h-4"/></button>
-                                     </td>
-                                  </tr>
-                               ))}
-                               {students.length === 0 && <tr><td colSpan="5" className="p-10 text-center text-slate-400">目前沒有資料</td></tr>}
-                            </tbody>
-                         </table>
-                      </div>
-                    </Card>
-                  </div>
-                )}
-
-                {viewMode === 'teacher' && activeTab === 'constraints' && (
-                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
-                      
-                      <Card className="lg:col-span-1 h-fit">
-                        <CardHeader className="bg-slate-50/50"><CardTitle className="flex items-center gap-2"><Icon name="LayoutGrid" className="w-5 h-5 text-indigo-600"/> 座位配置</CardTitle></CardHeader>
-                        <CardContent className="space-y-6">
-                           <div>
-                              <div className="flex justify-between items-center mb-3">
-                                 <label className="text-xs font-bold text-slate-500">各組座位數設定</label>
-                                 <span className="text-xs bg-slate-100 px-2 py-1 rounded font-bold text-slate-600">共 {groupCapacities.reduce((a,b)=>a+b,0)} 個位子</span>
-                              </div>
-                              <div className="space-y-2 mb-3">
-                                 {groupCapacities.map((cap, i) => (
-                                    <div key={i} className="flex justify-between items-center bg-slate-50 border border-slate-200 p-2 rounded-lg">
-                                       <span className="text-sm font-bold text-slate-700 ml-2">第 {i+1} 組</span>
-                                       <div className="flex items-center gap-3">
-                                          <button onClick={()=>updateCapacity(i, -1)} className="w-7 h-7 flex items-center justify-center bg-white border border-slate-300 rounded hover:bg-slate-100"><Icon name="Minus" className="w-3 h-3 text-slate-600"/></button>
-                                          <span className="font-mono font-bold w-4 text-center">{cap}</span>
-                                          <button onClick={()=>updateCapacity(i, 1)} className="w-7 h-7 flex items-center justify-center bg-white border border-slate-300 rounded hover:bg-slate-100"><Icon name="Plus" className="w-3 h-3 text-slate-600"/></button>
-                                          <button onClick={()=>removeGroup(i)} className="w-7 h-7 flex items-center justify-center ml-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded transition-colors"><Icon name="Trash2" className="w-3 h-3"/></button>
-                                       </div>
-                                    </div>
-                                 ))}
-                              </div>
-                              <div className="flex gap-2">
-                                <button onClick={addGroup} className="flex-1 bg-white border-2 border-dashed border-slate-300 text-slate-500 py-2 rounded-lg text-sm font-bold hover:bg-slate-50 hover:border-slate-400 transition-all flex items-center justify-center gap-1"><Icon name="Plus" className="w-4 h-4"/> 新增一組</button>
-                              </div>
-                              <button onClick={autoBalanceCapacities} className="w-full mt-3 bg-indigo-50 text-indigo-700 py-2.5 rounded-lg text-sm font-bold hover:bg-indigo-100 transition-all flex justify-center items-center gap-2"><Icon name="Calculator" className="w-4 h-4"/> 自動平均分配座位</button>
-                           </div>
-
-                           <hr className="border-slate-100"/>
-
-                           <div>
-                              <label className="text-xs font-bold text-slate-500 block mb-2">分派策略</label>
-                              <div className="flex flex-col gap-2">
-                                 <button onClick={()=>setAlgorithm('stratified')} className={`p-3 rounded-xl border text-left flex items-start gap-3 transition-all ${algorithm==='stratified'?'bg-emerald-50 border-emerald-300 ring-2 ring-emerald-100':'bg-white hover:bg-slate-50'}`}>
-                                    <Icon name="Shuffle" className={`w-5 h-5 mt-0.5 ${algorithm==='stratified'?'text-emerald-600':'text-slate-400'}`}/>
-                                    <div>
-                                       <div className={`font-bold text-sm ${algorithm==='stratified'?'text-emerald-900':'text-slate-700'}`}>多維度分層隨機 (推薦)</div>
-                                       <p className="text-xs text-slate-500 mt-1">完美適應不對等座位，確保性別與高低分群打散。</p>
-                                    </div>
-                                 </button>
-                                 <button onClick={()=>setAlgorithm('snake')} className={`p-3 rounded-xl border text-left flex items-start gap-3 transition-all ${algorithm==='snake'?'bg-indigo-50 border-indigo-300 ring-2 ring-indigo-100':'bg-white hover:bg-slate-50'}`}>
-                                    <Icon name="GitMerge" className={`w-5 h-5 mt-0.5 ${algorithm==='snake'?'text-indigo-600':'text-slate-400'}`}/>
-                                    <div>
-                                       <div className={`font-bold text-sm ${algorithm==='snake'?'text-indigo-900':'text-slate-700'}`}>S 型強制分配</div>
-                                       <p className="text-xs text-slate-500 mt-1">依序嚴格發牌。</p>
-                                    </div>
-                                 </button>
-                              </div>
-                           </div>
-                        </CardContent>
-                      </Card>
-
-                      <div className="lg:col-span-2 space-y-6">
-                        <Card>
-                           <CardHeader className="bg-slate-50/50"><CardTitle className="flex items-center gap-2"><Icon name="Link" className="w-5 h-5 text-indigo-600"/> 新增特殊規則</CardTitle></CardHeader>
-                           <CardContent>
-                              <div className="flex flex-col md:flex-row gap-4">
-                                 <div className="w-full md:w-1/3 flex flex-col gap-2">
-                                    <button onClick={()=>setConstraintInput({...constraintInput, type: 'ban'})} className={`py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all ${constraintInput.type==='ban' ? 'bg-red-50 text-red-600 border border-red-200 shadow-sm' : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-50'}`}>
-                                       <Icon name="Ban" className="w-4 h-4"/> 不要同組
-                                    </button>
-                                    <button onClick={()=>setConstraintInput({...constraintInput, type: 'pair'})} className={`py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all ${constraintInput.type==='pair' ? 'bg-blue-50 text-blue-600 border border-blue-200 shadow-sm' : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-50'}`}>
-                                       <Icon name="Link" className="w-4 h-4"/> 一定要同組
-                                    </button>
-                                    <button onClick={()=>setConstraintInput({...constraintInput, type: 'assign'})} className={`py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all ${constraintInput.type==='assign' ? 'bg-purple-50 text-purple-600 border border-purple-200 shadow-sm' : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-50'}`}>
-                                       <Icon name="MapPin" className="w-4 h-4"/> 指定組別
-                                    </button>
-                                 </div>
-                                 
-                                 <div className="w-full md:w-2/3 flex flex-col justify-center gap-3">
-                                    <select value={constraintInput.s1} onChange={e=>setConstraintInput({...constraintInput, s1: e.target.value})} className="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold focus:ring-2 focus:ring-indigo-300 outline-none">
-                                       <option value="">請選擇學生 A...</option>
-                                       {students.map(s=><option key={s.id} value={s.id}>{s.seatNumber}. {s.name}</option>)}
-                                    </select>
-                                    
-                                    {constraintInput.type === 'assign' ? (
-                                       <select value={constraintInput.targetGroup} onChange={e=>setConstraintInput({...constraintInput, targetGroup: e.target.value})} className="w-full p-3 bg-purple-50 border border-purple-200 text-purple-900 rounded-lg text-sm font-bold focus:ring-2 focus:ring-purple-400 outline-none">
-                                          {groupCapacities.map((_, i) => (
-                                             <option key={i+1} value={i+1}>📍 鎖定座位：第 {i+1} 組</option>
-                                          ))}
-                                       </select>
-                                    ) : (
-                                       <select value={constraintInput.s2} onChange={e=>setConstraintInput({...constraintInput, s2: e.target.value})} className="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold focus:ring-2 focus:ring-indigo-300 outline-none">
-                                          <option value="">請選擇學生 B...</option>
-                                          {students.filter(s=>String(s.id)!==String(constraintInput.s1)).map(s=><option key={s.id} value={s.id}>{s.seatNumber}. {s.name}</option>)}
-                                       </select>
-                                    )}
-                                    
-                                    <button onClick={addConstraint} className="w-full bg-slate-800 text-white py-3 rounded-lg font-bold shadow hover:bg-black active:scale-95 transition-all">加入規則清單</button>
-                                 </div>
-                              </div>
-                           </CardContent>
-                        </Card>
-
-                        <Card>
-                           <CardHeader className="bg-slate-50/50"><CardTitle>已生效規則 ({constraints.length})</CardTitle></CardHeader>
-                           <CardContent>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                 {constraints.map((c, idx) => (
-                                    <div key={idx} className={`flex items-center justify-between p-3 border rounded-xl shadow-sm ${c.type==='ban'?'bg-red-50 border-red-100': c.type==='pair' ? 'bg-blue-50 border-blue-100' : 'bg-purple-50 border-purple-100'}`}>
-                                       
-                                       {c.type === 'assign' ? (
-                                          <div className="flex items-center gap-3 text-sm font-bold text-purple-800">
-                                             <span className="bg-white px-2 py-1 rounded-md border border-purple-100">{getStudentName(c.s1)}</span>
-                                             <Icon name="MapPin" className="w-4 h-4 text-purple-400"/>
-                                             <span>第 {c.targetGroup} 組</span>
-                                          </div>
-                                       ) : (
-                                          <div className="flex items-center gap-3 text-sm font-bold text-slate-700">
-                                             <span className="bg-white px-2 py-1 rounded-md border">{getStudentName(c.s1)}</span>
-                                             {c.type === 'ban' ? <Icon name="Ban" className="w-4 h-4 text-red-500"/> : <Icon name="Link" className="w-4 h-4 text-blue-500"/>}
-                                             <span className="bg-white px-2 py-1 rounded-md border">{getStudentName(c.s2)}</span>
-                                          </div>
-                                       )}
-                                       
-                                       <button onClick={()=>removeConstraint(idx)} className="w-8 h-8 flex items-center justify-center bg-white rounded-full text-slate-400 hover:text-red-500 shadow-sm transition-all"><Icon name="Trash2" className="w-4 h-4"/></button>
-                                    </div>
-                                 ))}
-                                 {constraints.length === 0 && <div className="col-span-2 text-center text-slate-400 py-10 border-2 border-dashed border-slate-200 rounded-xl">目前沒有設定任何特殊規則</div>}
-                              </div>
-                           </CardContent>
-                        </Card>
-                      </div>
-                   </div>
-                )}
-
-                {viewMode === 'teacher' && activeTab === 'result' && (
-                   <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
-                      <div className="flex justify-between items-center mb-6">
-                         <div className="flex gap-3">
-                            <button onClick={generateGroups} disabled={isCalculating} className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-bold shadow hover:bg-indigo-700 hover:shadow-md active:scale-95 transition-all flex items-center gap-2">
-                               <Icon name="RotateCcw" className={`w-4 h-4 ${isCalculating?'animate-spin':''}`}/> 執行運算分配
-                            </button>
-                            <button onClick={copyResultsToClipboard} className="px-4 py-2.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl font-bold hover:bg-indigo-100 flex items-center gap-2 transition-all">
-                               <Icon name="FileText" className="w-4 h-4"/> 複製名單
-                            </button>
-                            <button onClick={clearGroups} className="px-4 py-2.5 bg-white border border-slate-300 text-slate-600 rounded-xl font-bold hover:bg-slate-50 flex items-center gap-2 transition-all">
-                               <Icon name="Trash2" className="w-4 h-4"/> 清除
-                            </button>
-                         </div>
-                         <div className="flex items-center gap-2">
-                             {groups.some(g=>g.stats.hasConflict) && <span className="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1"><Icon name="AlertCircle" className="w-4 h-4"/> 人員衝突警告</span>}
-                             <div className="text-sm font-bold text-slate-500 bg-white px-4 py-2 border rounded-xl shadow-sm">
-                                全體平均排名: {groups.length ? (groups.reduce((sum, g) => sum + g.members.reduce((s, m) => s + Number(m.score), 0), 0) / Math.max(1, groups.reduce((sum, g) => sum + g.members.length, 0))).toFixed(1) : '—'}
-                             </div>
-                         </div>
-                      </div>
-
-                      <div className="mb-6 p-3 bg-indigo-50 rounded-xl border border-indigo-100 text-indigo-800 text-sm flex items-center justify-between shadow-sm">
-                        <div className="flex items-center gap-2">
-                           <Icon name="Wand2" className="w-4 h-4"/>
-                           <span><strong>手動微調模式：</strong> 點擊第一位學生，再點擊另一位學生或空位，即可無縫交換座位。</span>
-                        </div>
-                        {swapSource && <button onClick={() => setSwapSource(null)} className="px-3 py-1 bg-white text-slate-600 rounded shadow-sm text-xs font-bold hover:bg-slate-50 border">取消選擇</button>}
-                      </div>
-                      
-                      {groups.length === 0 ? (
-                         <div className="text-center py-32 bg-white rounded-3xl border-2 border-dashed border-slate-200">
-                           <Icon name="LayoutGrid" className="w-16 h-16 text-slate-200 mx-auto mb-4" />
-                           <p className="text-slate-400 font-medium">請點擊上方按鈕執行運算分配</p>
-                         </div>
-                      ) : (
-                        <>
-                          {[...new Set(groups.flatMap(g => g.stats.issues || []))].length > 0 && (
-                            <div role="alert" className="mb-6 bg-red-50 border border-red-200 rounded-2xl p-4 text-red-800">
-                              <div className="font-bold mb-2 flex items-center gap-2"><Icon name="AlertCircle" className="w-5 h-5"/> 以下規則未能完全滿足</div>
-                              <ul className="list-disc pl-6 text-sm space-y-1">
-                                {[...new Set(groups.flatMap(g => g.stats.issues || []))].map(issue => <li key={issue}>{issue}</li>)}
-                              </ul>
-                            </div>
-                          )}
-                          {renderInteractiveGrid(false)}
-                        </>
-                      )}
-                   </div>
-                )}
-
-              </div>
-            </div>
-          );
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal-root"></div>
+
+<script>
+'use strict';
+
+/* =========================================================
+   1. Sample Data & Offline SVG Icons
+   ========================================================= */
+const SAMPLE_STUDENTS = [
+  { id: 1, seatNumber: '01', name: '王俊傑', score: 1, gender: 'M' },
+  { id: 2, seatNumber: '02', name: '李佳穎', score: 2, gender: 'F' },
+  { id: 3, seatNumber: '03', name: '張凱翔', score: 3, gender: 'M' },
+  { id: 4, seatNumber: '04', name: '陳思妤', score: 4, gender: 'F' },
+  { id: 5, seatNumber: '05', name: '林子軒', score: 5, gender: 'M' },
+  { id: 6, seatNumber: '06', name: '黃怡君', score: 6, gender: 'F' },
+  { id: 7, seatNumber: '07', name: '吳冠宇', score: 7, gender: 'M' },
+  { id: 8, seatNumber: '08', name: '劉雅婷', score: 8, gender: 'F' },
+  { id: 9, seatNumber: '09', name: '蔡宗翰', score: 9, gender: 'M' },
+  { id: 10, seatNumber: '10', name: '楊佩蓉', score: 10, gender: 'F' },
+  { id: 11, seatNumber: '11', name: '許家瑋', score: 11, gender: 'M' },
+  { id: 12, seatNumber: '12', name: '鄭巧涵', score: 12, gender: 'F' },
+  { id: 13, seatNumber: '13', name: '謝承恩', score: 13, gender: 'M' },
+  { id: 14, seatNumber: '14', name: '郭欣怡', score: 14, gender: 'F' },
+  { id: 15, seatNumber: '15', name: '曾建豪', score: 15, gender: 'M' },
+  { id: 16, seatNumber: '16', name: '邱敏萱', score: 16, gender: 'F' },
+  { id: 17, seatNumber: '17', name: '廖偉倫', score: 17, gender: 'M' },
+  { id: 18, seatNumber: '18', name: '賴詩涵', score: 18, gender: 'F' },
+  { id: 19, seatNumber: '19', name: '徐宇辰', score: 19, gender: 'M' },
+  { id: 20, seatNumber: '20', name: '周佩芬', score: 20, gender: 'F' },
+  { id: 21, seatNumber: '21', name: '葉庭宇', score: 21, gender: 'M' },
+  { id: 22, seatNumber: '22', name: '蘇若晴', score: 22, gender: 'F' }
+];
+
+// 8 harmonious pastel group palettes (bg, border, accent)
+const GROUP_THEMES = [
+  { c: '#eef2ff', b: '#c7d2fe', a: '#4f46e5' }, // Indigo
+  { c: '#ecfdf5', b: '#a7f3d0', a: '#059669' }, // Emerald
+  { c: '#fffbeb', b: '#fde68a', a: '#d97706' }, // Amber
+  { c: '#f5f3ff', b: '#ddd6fe', a: '#7c3aed' }, // Violet
+  { c: '#fff1f2', b: '#fecdd3', a: '#e11d48' }, // Rose
+  { c: '#f0f9ff', b: '#bae6fd', a: '#0284c7' }, // Sky
+  { c: '#fdf4ff', b: '#f5d0fe', a: '#c026d3' }, // Fuchsia
+  { c: '#f7fee7', b: '#d9f99d', a: '#65a30d' }  // Lime
+];
+
+const ICONS = {
+  users: '<svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  sliders: '<svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+  chart: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>',
+  layout: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+  history: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
+  save: '<svg class="ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
+  project: '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+  sparkles: '<svg class="ico" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+  lock: '<svg class="ico" style="width:14px;height:14px;color:#d97706" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  move: '<svg class="ico" viewBox="0 0 24 24"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>',
+  flip: '<svg class="ico" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>'
+};
+
+/* =========================================================
+   2. Core Helpers & Custom Modal System (No alert/confirm/prompt)
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const esc = x => String(x).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const copy = x => typeof structuredClone === 'function' ? structuredClone(x) : JSON.parse(JSON.stringify(x));
+const seq = n => Array.from({ length: n }, (_, i) => i);
+const check = (ok, msg) => { if (!ok) throw Error(msg); };
+const sum = a => a.reduce((acc, b) => acc + b, 0);
+const rnd = a => {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const num = x => {
+  let s = String(x).normalize('NFKC').trim();
+  check(/^\d{1,4}$/.test(s) && +s > 0, '座號或排名須為正整數');
+  return +s;
+};
+const no = i => String(i).padStart(2, '0');
+
+let toastTimer;
+function toast(msg) {
+  const el = $('toast');
+  if (!msg) { el.classList.remove('show'); return; }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+}
+
+/**
+ * Custom Confirm Modal (Promise<boolean>)
+ */
+function uiConfirm({ title = '確認操作', message = '', confirmText = '確定', cancelText = '取消', danger = false }) {
+  return new Promise(resolve => {
+    const root = $('modal-root');
+    const cleanup = res => {
+      root.innerHTML = '';
+      document.removeEventListener('keydown', onKey);
+      resolve(res);
+    };
+    const onKey = e => {
+      if (e.key === 'Escape') cleanup(false);
+      if (e.key === 'Enter') cleanup(true);
+    };
+    root.innerHTML = `
+      <div class="modal-backdrop" id="m-bg" role="dialog" aria-modal="true">
+        <div class="modal-card">
+          <h3 class="modal-title">${esc(title)}</h3>
+          <p class="modal-body">${esc(message)}</p>
+          <div class="modal-actions">
+            <button type="button" class="ghost" id="m-cancel">${esc(cancelText)}</button>
+            <button type="button" class="${danger ? 'danger' : 'primary'}" id="m-ok">${esc(confirmText)}</button>
+          </div>
+        </div>
+      </div>`;
+    $('m-cancel').onclick = () => cleanup(false);
+    $('m-ok').onclick = () => cleanup(true);
+    $('m-bg').onclick = e => { if (e.target.id === 'm-bg') cleanup(false); };
+    document.addEventListener('keydown', onKey);
+    $('m-ok').focus();
+  });
+}
+
+/**
+ * Custom Prompt Modal (Promise<string | null>)
+ */
+function uiPrompt({ title = '請輸入', message = '', defaultValue = '', placeholder = '', confirmText = '確定', cancelText = '取消' }) {
+  return new Promise(resolve => {
+    const root = $('modal-root');
+    const cleanup = res => {
+      root.innerHTML = '';
+      document.removeEventListener('keydown', onKey);
+      resolve(res);
+    };
+    const submit = () => cleanup($('m-inp').value.trim());
+    const onKey = e => {
+      if (e.key === 'Escape') cleanup(null);
+      if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    };
+    root.innerHTML = `
+      <div class="modal-backdrop" id="m-bg" role="dialog" aria-modal="true">
+        <div class="modal-card">
+          <h3 class="modal-title">${esc(title)}</h3>
+          ${message ? `<p class="modal-body">${esc(message)}</p>` : ''}
+          <input class="modal-input" id="m-inp" value="${esc(defaultValue)}" placeholder="${esc(placeholder)}" maxlength="40">
+          <div class="modal-actions">
+            <button type="button" class="ghost" id="m-cancel">${esc(cancelText)}</button>
+            <button type="button" class="primary" id="m-ok">${esc(confirmText)}</button>
+          </div>
+        </div>
+      </div>`;
+    $('m-cancel').onclick = () => cleanup(null);
+    $('m-ok').onclick = submit;
+    $('m-bg').onclick = e => { if (e.target.id === 'm-bg') cleanup(null); };
+    document.addEventListener('keydown', onKey);
+    const inp = $('m-inp');
+    inp.focus();
+    inp.select();
+  });
+}
+
+/**
+ * Copy helper with execCommand fallback & custom copy modal
+ */
+function copyTextSafe(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (ok) { toast('已複製分組名單到剪貼簿'); return; }
+  } catch (_) {}
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast('已複製分組名單到剪貼簿'))
+      .catch(() => uiCopyModal(text));
+  } else {
+    uiCopyModal(text);
+  }
+}
+
+function uiCopyModal(text) {
+  const root = $('modal-root');
+  const close = () => { root.innerHTML = ''; };
+  root.innerHTML = `
+    <div class="modal-backdrop" id="m-bg" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h3 class="modal-title">複製分組名單</h3>
+        <p class="modal-body">請全選下方文字並按 Ctrl+C / Cmd+C 複製：</p>
+        <textarea class="modal-input" id="m-copy" rows="7" readonly>${esc(text)}</textarea>
+        <div class="modal-actions">
+          <button type="button" class="primary" id="m-close">關閉</button>
+        </div>
+      </div>
+    </div>`;
+  $('m-close').onclick = close;
+  $('m-bg').onclick = e => { if (e.target.id === 'm-bg') close(); };
+  const ta = $('m-copy');
+  ta.focus();
+  ta.select();
+}
+
+/* =========================================================
+   3. Classroom Layout Engine (Full 4~8 Group Support + Custom Grid)
+   Coordinates are [row, col] in Teacher View:
+   row 0 = Back of room (教室後方), row (rows-1) = Front (講臺)
+   ========================================================= */
+const PRESET_LABELS = {
+  u: 'U 型互動',
+  grid: '島嶼分組',
+  wings: '雙翼排坐',
+  rows: '傳統直排',
+  custom: '自訂排版'
+};
+
+function getPresetLayout(k, preset = 'u') {
+  // Dedicated handcrafted spatial layouts for 4 to 8 groups
+  const map = {
+    4: {
+      u:     { rows: 2, cols: 3, coords: [[1,0],[0,0],[0,2],[1,2]] },
+      grid:  { rows: 2, cols: 2, coords: [[1,0],[0,0],[0,1],[1,1]] },
+      wings: { rows: 2, cols: 3, coords: [[1,0],[1,2],[0,0],[0,2]] },
+      rows:  { rows: 1, cols: 4, coords: [[0,0],[0,1],[0,2],[0,3]] }
+    },
+    5: {
+      u:     { rows: 3, cols: 3, coords: [[2,0],[1,0],[0,1],[1,2],[2,2]] },
+      grid:  { rows: 2, cols: 3, coords: [[1,0],[0,0],[0,1],[0,2],[1,2]] },
+      wings: { rows: 3, cols: 3, coords: [[2,0],[1,0],[0,0],[1,2],[2,2]] },
+      rows:  { rows: 1, cols: 5, coords: [[0,0],[0,1],[0,2],[0,3],[0,4]] }
+    },
+    6: {
+      u:     { rows: 3, cols: 4, coords: [[2,0],[1,0],[0,1],[0,2],[1,3],[2,3]] },
+      grid:  { rows: 2, cols: 3, coords: [[1,0],[0,0],[1,1],[0,1],[1,2],[0,2]] },
+      wings: { rows: 3, cols: 3, coords: [[2,0],[1,0],[0,0],[0,2],[1,2],[2,2]] },
+      rows:  { rows: 2, cols: 3, coords: [[1,0],[1,1],[1,2],[0,0],[0,1],[0,2]] }
+    },
+    7: {
+      u:     { rows: 3, cols: 3, coords: [[2,0],[1,0],[0,0],[0,1],[0,2],[1,2],[2,2]] },
+      grid:  { rows: 2, cols: 4, coords: [[1,0],[0,0],[1,1],[0,1],[1,2],[0,2],[0,3]] },
+      wings: { rows: 3, cols: 4, coords: [[2,0],[1,0],[0,0],[0,1],[0,3],[1,3],[2,3]] },
+      rows:  { rows: 2, cols: 4, coords: [[1,0],[1,1],[1,2],[1,3],[0,0],[0,1],[0,2]] }
+    },
+    8: {
+      u:     { rows: 3, cols: 4, coords: [[2,0],[1,0],[0,0],[0,1],[0,2],[0,3],[1,3],[2,3]] },
+      grid:  { rows: 2, cols: 4, coords: [[1,0],[0,0],[1,1],[0,1],[1,2],[0,2],[1,3],[0,3]] },
+      wings: { rows: 4, cols: 3, coords: [[3,0],[2,0],[1,0],[0,0],[0,2],[1,2],[2,2],[3,2]] },
+      rows:  { rows: 2, cols: 4, coords: [[1,0],[1,1],[1,2],[1,3],[0,0],[0,1],[0,2],[0,3]] }
+    }
+  };
+
+  const baseExtras = {
+    seatDir: preset === 'rows' ? 'col1' : 'auto',
+    board: 1,
+    door: 0,
+    gap: 18,
+    turn: seq(k).map(() => 0)
+  };
+
+  if (map[k]) {
+    const key = map[k][preset] ? preset : 'u';
+    return { preset: key, ...copy(map[k][key]), ...baseExtras };
+  }
+
+  // Fallback for 2~3 or 9+ groups
+  const cols = k <= 3 ? k : Math.min(6, Math.ceil(Math.sqrt(k)));
+  const rows = Math.ceil(k / cols);
+  const coords = seq(k).map(i => [rows - 1 - Math.floor(i / cols), i % cols]);
+  return { preset: 'grid', rows, cols, coords, ...baseExtras };
+}
+
+function isValidLayout(layout, k) {
+  if (!layout || typeof layout !== 'object') return false;
+  const { rows, cols, coords } = layout;
+  if (!Number.isInteger(rows) || !Number.isInteger(cols) || rows < 1 || rows > 6 || cols < 1 || cols > 6) return false;
+  if (!Array.isArray(coords) || coords.length !== k) return false;
+  const seen = new Set();
+  for (const pt of coords) {
+    if (!Array.isArray(pt) || pt.length !== 2) return false;
+    const [r, c] = pt;
+    if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r >= rows || c < 0 || c >= cols) return false;
+    const key = r + ',' + c;
+    if (seen.has(key)) return false;
+    seen.add(key);
+  }
+  return true;
+}
+
+function ensureLayout(cls) {
+  const k = cls.cap.length;
+  if (!isValidLayout(cls.layout, k)) {
+    // Support migrating V3.1 style/cells if present
+    if (Array.isArray(cls.cells) && cls.cells.length === k) {
+      const rows = Math.max(3, 1 + Math.floor(Math.max(...cls.cells) / 3));
+      cls.layout = {
+        preset: 'custom',
+        rows,
+        cols: 3,
+        coords: cls.cells.map(idx => [Math.floor(idx / 3), idx % 3]),
+        seatDir: 'auto',
+        board: [0, 1, 2].includes(cls.board) ? cls.board : 1,
+        door: [0, 1, 2].includes(cls.door) ? cls.door : 0,
+        gap: [8, 18, 34].includes(cls.gap) ? cls.gap : 18,
+        turn: Array.isArray(cls.turn) && cls.turn.length === k ? cls.turn.slice() : seq(k).map(() => 0)
+      };
+    } else {
+      cls.layout = getPresetLayout(k, ['u', 'grid', 'rows', 'grid'][cls.style] || 'u');
+      if (cls.style === 3) cls.layout.seatDir = 'grid2';
+      for (const field of ['board', 'door', 'gap', 'turn']) {
+        if (cls[field] != null) cls.layout[field] = copy(cls[field]);
+      }
+    }
+  }
+  if (!['auto', 'grid2', 'row', 'col1'].includes(cls.layout.seatDir)) cls.layout.seatDir = 'auto';
+  if (![0, 1, 2].includes(cls.layout.board)) cls.layout.board = 1;
+  if (![0, 1, 2].includes(cls.layout.door)) cls.layout.door = 0;
+  if (![8, 18, 34].includes(cls.layout.gap)) cls.layout.gap = 18;
+  if (!Array.isArray(cls.layout.turn) || cls.layout.turn.length !== k) {
+    cls.layout.turn = seq(k).map(() => 0);
+  }
+  if (!isValidLayout(cls.layout, k)) cls.layout = getPresetLayout(k, 'grid');
+  if (cls.template && !cls.template.layout && cls.template.pos?.length === k) {
+    cls.template.layout = ensureLayout({ ...cls.template, cap: cls.cap }).layout;
+  }
+  return cls;
+}
+
+/**
+ * Determine column count inside a group card, factoring in preset, seatDir, and group rotation (turn)
+ */
+function groupCols(d, g) {
+  const count = d.cap[g];
+  const slotIdx = d.pos.indexOf(g);
+  const { preset, cols, seatDir, turn } = d.layout;
+  let base;
+  if (seatDir === 'col1' || preset === 'rows') base = 1;
+  else if (seatDir === 'row') base = count;
+  else if (seatDir === 'grid2') base = Math.min(2, count);
+  else {
+    // auto
+    base = (cols <= 3 && d.cap.length === 5 && slotIdx === 2 && count <= 4) ? count : Math.min(2, count);
+  }
+  const t = (turn && turn[g]) || 0;
+  return t % 2 ? Math.max(1, Math.ceil(count / base)) : Math.max(1, base);
+}
+
+function seatOrderIndex(d, g, j) {
+  const t = (d.layout.turn && d.layout.turn[g]) || 0;
+  const idx = d.desks?.[g]?.[j] ?? j;
+  return t >= 2 ? d.cap[g] - 1 - idx : idx;
+}
+
+/**
+ * Compute continuous spatial coordinate [x, y] in Teacher View
+ * y: 0 (back of room) -> rows (front / podium)
+ * x: 0 (left) -> cols (right)
+ */
+function seatCoord(d, g, j) {
+  const slotIdx = d.pos.indexOf(g);
+  const [row, col] = d.layout.coords[slotIdx] || [0, 0];
+  const w = groupCols(d, g);
+  const n = d.cap[g];
+  const idx = seatOrderIndex(d, g, j);
+  return [
+    col + (idx % w + 0.5) / w,
+    row + (Math.floor(idx / w) + 0.5) / Math.ceil(n / w)
+  ];
+}
+
+/**
+ * Map a seat's spatial coordinate to semantic classroom zones
+ */
+function seatArea(d, g, j) {
+  const [x, y] = seatCoord(d, g, j);
+  const rows = d.layout.rows || 1;
+  const cols = d.layout.cols || 1;
+  const ry = y / rows;
+  const rx = x / cols;
+  return [
+    ry > 0.66 ? '前排' : ry < 0.34 ? '後排' : '中段',
+    rx < 0.34 ? '左側' : rx > 0.66 ? '右側' : '中央',
+    rx < 0.2 || rx > 0.8 ? '靠窗' : '走道',
+    ry > 0.66 ? '靠講臺' : ''
+  ];
+}
+
+function resizeLayoutGrid(layout, newRows, newCols, k) {
+  check(newRows * newCols >= k, `網格太小，至少需要 ${k} 格才能容納所有小組`);
+  const nextCoords = [];
+  const used = new Set();
+
+  // Keep valid existing coordinates first
+  layout.coords.forEach(([r, col], idx) => {
+    if (r < newRows && col < newCols && !used.has(r + ',' + col)) {
+      nextCoords[idx] = [r, col];
+      used.add(r + ',' + col);
+    }
+  });
+
+  // Place any overflow groups into first available cells
+  for (let idx = 0; idx < k; idx++) {
+    if (nextCoords[idx]) continue;
+    outer: for (let r = newRows - 1; r >= 0; r--) {
+      for (let col = 0; col < newCols; col++) {
+        if (!used.has(r + ',' + col)) {
+          nextCoords[idx] = [r, col];
+          used.add(r + ',' + col);
+          break outer;
         }
+      }
+    }
+  }
+  return { ...layout, preset: 'custom', rows: newRows, cols: newCols, coords: nextCoords };
+}
 
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<SeatingPlanner />);
-    </script>
+/* =========================================================
+   4. Data Model, Parser, Validator & V3.0 DFS Solver
+   ========================================================= */
+function student(n, name, r, g) {
+  name = String(name ?? '').trim();
+  check(name && name.length <= 40, '請確認姓名（不可空白且不超過 40 字）');
+  g = ({ 男: 'M', 女: 'F', M: 'M', F: 'F', 1: 'M', 2: 'F', BOY: 'M', GIRL: 'F' })[String(g).toUpperCase()];
+  check(['M', 'F'].includes(g), '請填性別「男」或「女」');
+  return { id: num(n), name, r: String(r??'').trim()===''?0:num(r), g };
+}
+
+function parse(text) {
+  let a = [];
+  for (let line of text.trim().split(/\r?\n/)) {
+    line = line.trim();
+    if (!line || /^座號/.test(line)) continue;
+    let m = line.split(/\s*[,，|\t]\s*/);
+    if (m.length === 1) m = line.split(/\s+/);
+    if (m.length === 3) m.splice(2,0,'');
+    if (m.length !== 4) {
+      let z = [...line.matchAll(/(\d+)\s*([^\d\s,，]+?)\s*(\d+)\s*(男|女|M|F|girl|boy)/ig)];
+      check(z.length && z.map(x => x[0]).join('') === line, '無法辨識「' + line + '」');
+      z.forEach(x => a.push(student(...x.slice(1))));
+    } else {
+      a.push(student(...m));
+    }
+  }
+  check(a.length, '沒有可匯入的學生資料');
+  return a;
+}
+
+function fresh(name) {
+  return {
+    name,
+    p: [],
+    cap: [4, 5, 4, 5, 4],
+    rules: [],
+    abs: [],
+    locks: {},
+    grid: [],
+    pos: seq(5),
+    layout: getPresetLayout(5, 'u'),
+    method: 'strat',
+    balance: true,
+    avoid: true,
+    depth: 3,
+    fair: false,
+    zones: {},
+    leaders: [],
+    near: [],
+    h: []
+  };
+}
+
+const active = c => c.p.filter(s => !c.abs.includes(s.id));
+const lookup = (c, id) => c.p.find(x => x.id === id);
+const empty = c => c.cap.map(n => Array(n).fill(0));
+const loc = (grid, id) => grid.findIndex(a => a.includes(id));
+
+function adjacent(d, grid) {
+  let result = [];
+  for (let [a, b] of d.near || []) {
+    let g = loc(grid, a), h = loc(grid, b);
+    if (g < 0 || h < 0) continue;
+    let j = grid[g].indexOf(a), k = grid[h].indexOf(b);
+    let [x, y] = seatCoord(d, g, j), [u, v] = seatCoord(d, h, k);
+    let oj = seatOrderIndex(d, g, j), ok = seatOrderIndex(d, h, k);
+    let w = groupCols(d, g);
+    const isAdj = g === h
+      ? Math.abs(Math.floor(oj / w) - Math.floor(ok / w)) + Math.abs(oj % w - ok % w) === 1
+      : Math.hypot(x - u, y - v) <= 0.57;
+    if (isAdj) {
+      result.push({ groups: [g, h], msg: no(a) + '、' + no(b) + ' 號在座位圖上相鄰' });
+    }
+  }
+  return result;
+}
+
+function issues(c, grid, includeNear = true) {
+  let out = [];
+  for (let [t, a, b] of c.rules) {
+    let i = loc(grid, a), j = t === 'at' ? b : loc(grid, b);
+    if (i < 0 || j < 0) continue;
+    if (t === 'ban' ? i === j : i !== j) {
+      out.push({
+        groups: t === 'at' ? [i] : [i, j],
+        msg: no(a) + ' 號' + (t === 'at' ? '須在第 ' + (b + 1) + ' 組' : (t === 'ban' ? '不可與 ' : '須與 ') + no(b) + ' 號同組')
+      });
+    }
+  }
+  return includeNear ? out.concat(adjacent(c, grid)) : out;
+}
+
+/**
+ * Local Search Post-Optimizer for Adjacency, Zones, Leaders, and Fair Rotation
+ */
+function improve(d, grid) {
+  const records = d.h.slice(0, d.depth || 3).filter(h => h.snap);
+  const hasZones = d.zones && Object.keys(d.zones).length > 0;
+  const hasLeaders = d.leaders && d.leaders.length > 0;
+  const hasNear = d.near && d.near.length > 0;
+  const hasFair = d.fair && records.length > 0;
+
+  if (!hasNear && !hasLeaders && !hasZones && !hasFair) return grid;
+
+  const prices = grid.map((a, g) => a.map((_, j) => {
+    const z = seatArea(d, g, j);
+    return Object.fromEntries(d.p.map(s => {
+      let cost = d.zones?.[s.id] && !z.includes(d.zones[s.id]) ? 12 : 0;
+      if (hasFair) {
+        for (let { snap } of records) {
+          ensureLayout(snap);
+          let i = loc(snap.grid, s.id);
+          if (i >= 0) {
+            let past = seatArea(snap, i, snap.grid[i].indexOf(s.id));
+            cost += +(z[0] === past[0]) + +(z[1] === past[1]);
+          }
+        }
+      }
+      return [s.id, cost];
+    }));
+  }));
+
+  function score() {
+    return adjacent(d, grid).length * 10000 + sum(grid.map((a, g) =>
+      sum(a.map((x, j) => prices[g][j][x] || 0)) +
+      20 * Math.max(0, a.filter(x => d.leaders?.includes(x)).length - 1)
+    ));
+  }
+
+  const seats = grid.flatMap((a, g) => a.flatMap((x, j) => d.locks[x] ? [] : [[g, j]]));
+  let best = score();
+
+  for (let round = 0; round < 3; round++) {
+    for (let [g, j] of rnd(seats)) {
+      for (let [h, k] of rnd(seats).slice(0, 30)) {
+        if (g !== h && (d.method === 'snake' || !grid[g][j] || !grid[h][k] || !hasLeaders || d.leaders.includes(grid[g][j]) === d.leaders.includes(grid[h][k]))) continue;
+        const swap = () => { [grid[g][j], grid[h][k]] = [grid[h][k], grid[g][j]]; };
+        swap();
+        const value = score();
+        if (value < best && !issues(d, grid, false).length) best = value;
+        else swap();
+      }
+    }
+  }
+  check(!adjacent(d, grid).length, '仍有「不可相鄰」的學生相鄰，請調整限制或再試一次');
+  return grid;
+}
+
+function validate(c) {
+  ensureLayout(c);
+  let ids = c.p.map(s => s.id), has = x => ids.includes(x);
+  if (c.desks) check(Array.isArray(c.desks) && c.desks.length === c.cap.length && c.desks.every((a, g) => Array.isArray(a) && a.length === c.cap[g] && seq(a.length).every(i => a.includes(i))), '桌位格式錯誤');
+  check(c.strictBalance===undefined||typeof c.strictBalance==='boolean','平衡程度設定錯誤');
+  check(c.balance === undefined || typeof c.balance === 'boolean', '性別平衡設定錯誤');
+  check((c.near || []).every(([a, b]) => has(a) && has(b) && a !== b) && (c.leaders || []).every(has), '座位偏好設定有誤');
+  check([1, 3, 5].includes(c.depth ?? 3), '歷史比較範圍有誤');
+  check(Array.isArray(c.p) && Array.isArray(c.pos) && Array.isArray(c.cap) && typeof c.avoid === 'boolean' && c.locks && typeof c.locks === 'object' && !Array.isArray(c.locks), '班級設定錯誤');
+  check(typeof c.name === 'string' && c.name.trim() && ids.length <= 120 && new Set(ids).size === ids.length, '座號重複或班級資料有誤（最多 120 人）');
+  c.p.forEach(s => check(
+    typeof s.name === 'string' && s.name.trim() && s.name.length <= 40 &&
+    num(s.id) === s.id &&
+    (s.r === 0 || num(s.r) === s.r) &&
+    ['U', 'M', 'F'].includes(s.g),
+    '學生格式錯誤'
+  ));
+  check(c.cap.length >= 2 && c.cap.length <= 30 && c.cap.every(n => Number.isInteger(n) && n > 0 && n <= 60) && c.pos.length === c.cap.length && seq(c.cap.length).every(i => c.pos.includes(i)), '組數須為 2～30，每組 1～60 人');
+  check(['strat', 'snake', 'random'].includes(c.method) && Array.isArray(c.abs) && c.abs.every(has) && Array.isArray(c.rules) && Array.isArray(c.grid) && Array.isArray(c.h), '班級格式有誤');
+  check(isValidLayout(c.layout, c.cap.length), '教室排版座標異常');
+
+  let used = new Set();
+  for (let [t, a, b] of c.rules) {
+    let k = t === 'at' ? 'g' + a : [a, b].sort().join('-');
+    check(!used.has(k) && has(a) && (t === 'at' ? Number.isInteger(b) && !!c.cap[b] : ['pair', 'ban'].includes(t) && has(b) && a !== b), '規則重複、矛盾或目標不存在');
+    used.add(k);
+  }
+  let fixed = new Set();
+  for (let [id, [g, j]] of Object.entries(c.locks)) {
+    check(has(+id) && String(+id) === id && Number.isInteger(g) && Number.isInteger(j) && j >= 0 && j < c.cap[g] && !fixed.has(g + '-' + j), '鎖定位置已失效');
+    fixed.add(g + '-' + j);
+    if (c.grid.length && !c.abs.includes(+id)) check(c.grid[g][j] === +id, '此座位已鎖定');
+  }
+  if (c.grid.length) {
+    let v = c.grid.flat().filter(x => x !== 0);
+    check(c.grid.length === c.cap.length && c.grid.every((a, i) => Array.isArray(a) && a.length === c.cap[i]) && v.length === active(c).length && active(c).every(s => v.includes(s.id)), '分組名單不完整');
+  }
+  for (let h of c.h) {
+    check(typeof h.date === 'string' && Array.isArray(h.grid) && h.grid.every(a => Array.isArray(a) && a.every(x => x === 0 || (h.snap ? h.snap.p.some(y => y.id === x) : has(x)))), '歷史紀錄格式有誤');
+    if (h.snap) {
+      check(JSON.stringify(h.grid) === JSON.stringify(h.snap.grid), '歷史座位不一致');
+      check(!h.snap.h, '歷史格式異常');
+      ensureLayout(h.snap);
+      validate({ ...h.snap, h: [] });
+    }
+  }
+  return c;
+}
+
+/**
+ * Gender Profile & Strict Ratio Post-Optimizer
+ */
+function profile(d, grid) {
+  const roster = active(d), boys = new Set(roster.filter(s => s.g === 'M').map(s => s.id));
+  const unknown = roster.filter(s => s.g === 'U').length, total = roster.length;
+  const groups = grid.map(a => {
+    const ids = a.filter(Boolean), m = ids.filter(x => boys.has(x)).length;
+    return { m, n: ids.length, error: m * total - ids.length * boys.size };
+  });
+  return { unknown, total, boys, groups };
+}
+
+function balanceGenders(d, grid) {
+  if (d.balance === false) return grid;
+  const { unknown, total, boys, groups } = profile(d, grid);
+  check(!unknown, '請先在「名單與出席」補齊性別，再重新分組');
+  const byId = new Map(d.p.map(s => [s.id, s]));
+  const previous = d.avoid ? d.h.slice(0, d.depth || 3).map(h => new Map(h.grid.flatMap((a, i) => a.map(x => [x, i])))) : [];
+  const repeats = (x, a) => sum(previous.map(map => map.has(x) ? a.filter(y => y && x !== y && map.get(x) === map.get(y)).length : 0));
+  const until = Date.now() + 600;
+
+  for (let round = 0; round < total && Date.now() < until; round++) {
+    let best = null, lowest = Infinity;
+    for (let g = 0; g < grid.length; g++) {
+      for (let h = 0; h < grid.length; h++) {
+        const delta = groups[g].error - groups[h].error - total;
+        if (delta <= 0) continue;
+        for (let j = 0; j < grid[g].length; j++) {
+          for (let k = 0; k < grid[h].length; k++) {
+            const x = grid[g][j], y = grid[h][k];
+            if (!x || !y || !boys.has(x) || boys.has(y) || d.locks[x] || d.locks[y]) continue;
+            if (Date.now() > until) break;
+            const rank = d.method === 'random' ? 0 : Math.abs(byId.get(x).r - byId.get(y).r);
+            const penalty = (id, i, t) => d.zones?.[id] && !seatArea(d, i, t).includes(d.zones[id]) ? 25 : 0;
+            const cost = -delta * 1000 + rank + penalty(x, h, k) + penalty(y, g, j) +
+              10 * (repeats(x, grid[h]) + repeats(y, grid[g]) - repeats(x, grid[g]) - repeats(y, grid[h])) +
+              (!!d.leaders?.includes(x) !== !!d.leaders?.includes(y) ? 40 : 0);
+            if (cost >= lowest) continue;
+            grid[g][j] = y; grid[h][k] = x;
+            if (!issues(d, grid).length) { best = { g, h, j, k, x, y }; lowest = cost; }
+            grid[g][j] = x; grid[h][k] = y;
+          }
+        }
+      }
+    }
+    if (!best) break;
+    const { g, h, j, k, x, y } = best;
+    grid[g][j] = y; grid[h][k] = x;
+    groups[g].error -= total; groups[h].error += total;
+  }
+  return grid;
+}
+
+function balanceSummary() {
+  const { boys, unknown, total, groups } = profile(c, c.grid);
+  const girls = total - boys.size - unknown;
+  const diff = groups.some(a => Math.abs(a.error) >= total && total > 0);
+  return `<div class="balance-bar">
+    <span class="pill">出席 男 <b>${boys.size}</b> · 女 <b>${girls}</b></span>
+    ${unknown ? `<span class="pill warn">性別待填 ${unknown} 人</span>` : ''}
+    ${!unknown && diff ? '<small style="width:100%">有組別男女比例偏離達 1 人以上，可檢查限制或重新分組。</small>' : ''}
+  </div>`;
+}
+
+function setGenders(d, text) {
+  const tokens = text.normalize('NFKC').trim().split(/[、,，\s]+/).filter(Boolean).map(num);
+  check(tokens.length && tokens.every(id => lookup(d, id)), '請核對座號，至少填入一位有效男生座號');
+  for (let s of d.p) s.g = tokens.includes(s.id) ? 'M' : 'F';
+  d.grid = [];
+}
+
+/**
+ * V3.0 DFS Constraint-Satisfaction & Optimization Solver
+ */
+function solve(c) {
+  check(c.balance === false || !active(c).some(s => s.g === 'U'), '請先在「名單與出席」補齊學生性別');
+  check(c.method === 'random' || !active(c).some(s => !s.r), '尚有學生未填排名，請先使用「隨機分組」或補齊排名');
+  let people = active(c).sort((a, b) => a.r - b.r),
+    N = people.length,
+    K = c.cap.length,
+    ids = people.map(x => x.id),
+    S = Object.fromEntries(people.map(x => [x.id, x])),
+    parent = new Map(ids.map(x => [x, x])),
+    root = x => parent.get(x) === x ? x : root(parent.get(x));
+
+  check(N && N <= sum(c.cap), '請確認出席人數與座位容量（目前出席 ' + N + ' 人，座位 ' + sum(c.cap) + ' 席）');
+
+  for (let [t, a, b] of c.rules) if (t === 'pair' && S[a] && S[b]) parent.set(root(a), root(b));
+  let bundles = [...new Set(ids.map(root))].map(x => ({ v: ids.filter(i => root(i) === x), ban: [], g: -1 })),
+    B = x => bundles.find(y => y.v.includes(x));
+
+  function force(x, g) {
+    let b = B(x);
+    check(b.g < 0 || b.g === g, '同組、指定組別或鎖定座位互相衝突');
+    b.g = g;
+  }
+
+  for (let [t, a, b] of c.rules) {
+    if (S[a]) {
+      if (t === 'at') force(a, b);
+      if (t === 'ban' && S[b]) {
+        check(B(a) !== B(b), '同組與禁止同組條件互相衝突');
+        B(a).ban.push(b);
+        B(b).ban.push(a);
+      }
+    }
+  }
+  for (let x of ids) if (c.locks[x]) force(x, c.locks[x][0]);
+
+  let pair = (x, y) => Math.min(x, y) + '-' + Math.max(x, y), prev = new Set();
+  if (c.avoid && c.h.length) {
+    for (let record of c.h.filter(x => x.grid.length).slice(0, c.depth || 3)) {
+      for (let g of record.grid) for (let a of g) for (let b of g) if (a && b && a !== b) prev.add(pair(a, b));
+    }
+  }
+
+  let avg = sum(people.map(x => x.r)) / N,
+    male = people.filter(x => x.g === 'M').length / N,
+    best,
+    low = Infinity,
+    limit = Date.now() + 1500,
+    tries = 0;
+
+  for (let round = 0; round < (c.method === 'snake' ? 1 : 100) && Date.now() < limit; round++) {
+    let a = c.cap.map(() => []),
+      order = c.method === 'random' ? rnd(ids) : c.method === 'snake' ? ids : ids.flatMap((_, i) => i % K ? [] : rnd(ids.slice(i, i + K))),
+      index = b => Math.min(...b.v.map(x => order.indexOf(x)));
+    let list = bundles.slice().sort((u, v) => (v.g >= 0) - (u.g >= 0) || v.v.length - u.v.length || (c.method === 'snake' ? 0 : v.ban.length - u.ban.length) || index(u) - index(v));
+
+    function dfs(i) {
+      if (i === list.length) return true;
+      if (++tries > 85000 || Date.now() > limit) return false;
+      let b = list[i], rank = index(b), target = Math.floor(rank / K) % 2 ? K - 1 - rank % K : rank % K;
+      let options = seq(K).filter(j => (b.g < 0 || j === b.g) && a[j].length + b.v.length <= c.cap[j] && !b.ban.some(x => a[j].includes(x))).map(j => {
+        let g = a[j], v = g.concat(b.v),
+          d = Math.abs(sum(v.map(x => S[x].r - avg))) / Math.max(1, avg),
+          m = Math.abs(v.filter(x => S[x].g === 'M').length - v.length * male),
+          r = sum(g.map(x => b.v.filter(y => prev.has(pair(x, y))).length));
+        return [j, c.method === 'snake' ? Math.abs(j - target) : g.length * 9 + r * 2 + Math.random() * 2 + (c.method === 'random' ? 0 : d + (c.balance === false ? 0 : m * 2))];
+      }).sort((a, b) => a[1] - b[1]);
+
+      for (let [j] of options) {
+        a[j].push(...b.v);
+        if (dfs(i + 1)) return true;
+        a[j].length -= b.v.length;
+      }
+      return false;
+    }
+
+    if (!dfs(0)) break;
+
+    let cost = 0;
+    for (let g of a) {
+      let n = g.length;
+      cost += 10 * (n - N / K) ** 2;
+      if (!n) continue;
+      if (c.method === 'strat') {
+        cost += 40 * ((sum(g.map(x => S[x].r)) / n - avg) / Math.max(1, avg)) ** 2 + (c.balance === false ? 0 : 25) * (g.filter(x => S[x].g === 'M').length / n - male) ** 2;
+      }
+      for (let x of g) for (let y of g) if (x < y && prev.has(pair(x, y))) cost += 5;
+    }
+
+    if (cost < low) {
+      low = cost;
+      best = empty(c);
+      a.forEach((v, j) => {
+        for (let x of v) if (c.locks[x]) best[j][c.locks[x][1]] = x;
+        for (let x of rnd(v)) if (!c.locks[x]) best[j][best[j].indexOf(0)] = x;
+      });
+    }
+    if (c.method === 'random' && !prev.size) break;
+  }
+
+  check(best && !issues(c, best, false).length, '找不到符合所有條件的方案，請檢查指定組別、容量與同組規則。');
+  const result=balanceGenders(c,improve(c,best));
+  if(c.balance!==false&&c.strictBalance){
+    const report=profile(c,result);
+    check(report.groups.every(x=>Math.abs(x.error)<report.total),
+      '本次未找到符合性別比例的配置，已保留原座位。請重試或檢查鎖定、指定及同組條件。');
+  }
+  return result;
+}
+
+function demo() {
+  let c = fresh('402 班（示範）');
+  c.p = SAMPLE_STUDENTS.map(x => student(x.seatNumber, x.name, x.score, x.gender));
+  c.grid = solve(c);
+  return c;
+}
+
+function legacy(o) {
+  let c = fresh('舊版匯入');
+  check(Array.isArray(o.students) && Array.isArray(o.groupCapacities), '請選擇有效的系統備份 JSON');
+  c.cap = o.groupCapacities;
+  c.pos = seq(c.cap.length);
+  c.layout = getPresetLayout(c.cap.length, 'u');
+  let map = new Map();
+  c.p = o.students.map(x => {
+    let s = student(x.seatNumber, x.name, x.score, x.gender);
+    check(x.id != null && !map.has(String(x.id)), '識別碼有誤');
+    map.set(String(x.id), s.id);
+    return s;
+  });
+  let get = x => map.get(String(x));
+  c.rules = (o.constraints || []).map(x => [x.type === 'assign' ? 'at' : x.type, get(x.s1), x.type === 'assign' ? x.targetGroup - 1 : get(x.s2)]);
+  c.h = (o.history || []).map(h => ({ date: String(h.date), grid: h.groups.map(a => a.map(get).filter(Boolean)) }));
+  return validate(c);
+}
+
+/* =========================================================
+   5. Application State & Persistence
+   ========================================================= */
+const STORAGE_KEY = 'classroom.v37.tw';
+let migrationNote = '';
+const TABS = [
+  { label: '名單與出席', icon: 'users' },
+  { label: '分組條件', icon: 'sliders' },
+  { label: '分組分析', icon: 'chart' },
+  { label: '教室座位', icon: 'layout' },
+  { label: '歷史紀錄', icon: 'history' },
+  { label: '備份與還原', icon: 'save' }
+];
+
+let db, blocked = false, err = '';
+let tab = 3, sel = '', lock = false, project = false, stage = false, printState = null;
+let layoutEdit = false, pickedSlot = -1, dragGroupSlot = -1;
+let undo = [], redo = [], dragSeat = '', edit = 0, reverse = false, search = '';
+
+function verify(o) {
+  check(o && o.version === 3 && Array.isArray(o.classes) && Number.isInteger(o.i) && o.classes[o.i], '存檔版本或內容有誤');
+  o.classes.forEach(cls => validate(ensureLayout(cls)));
+  return o;
+}
+
+try {
+  let raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    const prior=localStorage.getItem('classroom.v36.tw');
+    if(prior){
+      try{
+        verify(JSON.parse(prior));
+        raw=prior;
+        migrationNote='已複製 V3.6 班級，舊版資料仍保留。';
+      }catch{migrationNote='V3.6 資料無法自動讀取，請從舊版匯出 JSON 再匯入。'}
+    }
+  }
+  if (!raw) {
+    const old = [];
+    for (const key of ['classroom.v3.tw', 'classroom.v31.tw']) {
+      let value = localStorage.getItem(key);
+      if (value) {
+        try { old.push(...verify(JSON.parse(value)).classes); }
+        catch { migrationNote = '部分舊版資料無法自動讀取，請從原版下載 JSON 備份後匯入。'; }
+      }
+    }
+    if (old.length) raw = JSON.stringify({ version: 3, i: 0, classes: old });
+  }
+  db = raw ? verify(JSON.parse(raw)) : { version: 3, i: 0, classes: [demo()] };
+} catch (e) {
+  blocked = true;
+  err = '無法讀取原存檔，已暫停寫入以保護原資料，請先下載備份。';
+  db = { version: 3, i: 0, classes: [demo()] };
+}
+let c = db.classes[db.i];
+
+function save() {
+  if (!blocked) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      err = '';
+    } catch {
+      err = '本機儲存空間不足或受限，關閉視窗前請下載 JSON 備份。';
+    }
+  }
+}
+
+function resetUI() {
+  sel = dragSeat = search = '';
+  lock = false;
+  layoutEdit = false;
+  pickedSlot = -1;
+  dragGroupSlot = -1;
+  edit = 0;
+}
+
+function commit(fn, msg = '已更新') {
+  let d = copy(c);
+  fn(d);
+  // Protect locked seats from physical coordinate shifts during layout edits/rotations
+  for (const [id, [g, j]] of Object.entries(c.locks)) {
+    if (d.locks[id] && d.locks[id][0] === g && d.locks[id][1] === j && !fn.restore) {
+      const before = seatCoord(c, g, j), after = seatCoord(d, g, j);
+      check(before.every((v, idx) => v === after[idx]), '此操作會移動已鎖定的座位，請先解除相關鎖定');
+    }
+  }
+  validate(d);
+  undo.push(c);
+  if (undo.length > 40) undo.shift();
+  redo = [];
+  db.classes[db.i] = c = d;
+  sel = dragSeat = '';
+  pickedSlot = -1;
+  dragGroupSlot = -1;
+  edit = 0;
+  save();
+  render();
+  if (msg) toast(msg);
+}
+
+function switchTo(i) {
+  db.i = i;
+  c = db.classes[i];
+  undo = [];
+  redo = [];
+  resetUI();
+  tab = c.grid.length ? 3 : 0;
+  save();
+  render();
+}
+
+/* =========================================================
+   6. UI Component & Page Renderers
+   ========================================================= */
+const btn = (a, label, cls = '', arg = '', off = false) =>
+  `<button type="button" class="${cls}" data-a="${a}" data-v="${arg}" ${off ? 'disabled' : ''}>${label}</button>`;
+const opt = (v, t, x) => `<option value="${v}" ${v === x ? 'selected' : ''}>${esc(t)}</option>`;
+const choose = (id, html, cls = '') => `<select aria-label="${id}" id="${id}" class="${cls}">${html}</select>`;
+const val = id => $(id).value;
+const st = id => no(id) + ' ' + lookup(c, id).name;
+const people = (id, x) => choose(id, c.p.map(s => opt(s.id, st(s.id), x)).join(''));
+const gs = (id, x) => choose(id, c.cap.map((_, i) => opt(i, '第 ' + (i + 1) + ' 組', x)).join(''));
+const checked = v => v ? 'checked' : '';
+const opBtns = () => btn('undo', '↶ 復原', 'ghost sm', '', !undo.length) + btn('redo', '↷ 重做', 'ghost sm', '', !redo.length);
+
+function locksHTML() {
+  return Object.entries(c.locks).map(([id, [g, j]]) =>
+    `<div class="rule-item"><span>${ICONS.lock} ${esc(st(+id))} · 第 ${g + 1} 組第 ${j + 1} 席</span>${btn('unlock', '解鎖', 'ghost sm', id)}</div>`
+  ).join('') || '<small>尚無鎖定座位</small>';
+}
+
+function overlapHTML() {
+  if (!c.h.length || !c.grid.length) return '';
+  let n = 0;
+  for (let g of c.grid) for (let x of g) for (let y of g) if (x && x < y && c.h[0].grid.some(v => v.includes(x) && v.includes(y))) n++;
+  return `<div class="pill" style="margin-top:8px">與上次儲存重複同組：<b>${n}</b> 對</div>`;
+}
+
+function runPanelHTML() {
+  return `
+    ${balanceSummary()}
+    <label class="row tight" style="cursor:pointer;font-size:14px">
+      <input id="balance" type="checkbox" ${checked(c.balance !== false)}> 啟用各組性別比例平衡
+    </label>
+    ${c.balance===false?'':'<label class="row tight">平衡程度 '+choose('priority',opt('normal','盡量平衡',c.strictBalance?'strict':'normal')+opt('strict','嚴格平衡',c.strictBalance?'strict':'normal'))+'</label><small>嚴格模式只套用到自動分組，未達比例會保留原座位。手動調整後可至分組分析檢查。</small>'}
+    <p><small>依出席男女比例自動微調，優先遵守鎖定與必要條件（開啟時 S 型排名可能微調）。</small></p>
+    <div class="row tight">${choose('method', opt('strat', '異質平衡分組', c.method) + opt('snake', 'S 型排名分組', c.method) + opt('random', '隨機分組', c.method))}</div>
+    <label class="row tight" style="cursor:pointer;font-size:14px">
+      <input id="avoid" type="checkbox" ${checked(c.avoid)}> 儘量打散最近 ${c.depth || 3} 次同組
+    </label>
+    <p><small>${c.method === 'snake' ? '依排名正反向蛇形排列，優先遵守條件；以排名順序為主。' : '可在「分組條件」調整歷史比較次數與區域輪替。'}</small></p>
+    <div class="row tight">
+      ${btn('run', ICONS.sparkles + ' 重新分組', 'primary')}
+      ${btn('shuffle', '組內換位', 'ghost', '', !c.grid.length)}
+    </div>`;
+}
+
+function advancedPrefsHTML() {
+  const marked = c.p.filter(x => c.zones?.[x.id] || c.leaders?.includes(x.id));
+  return `
+    <hr>
+    <h3>座位區域、組長與相鄰偏好</h3>
+    <p><small>區域與組長採優先最佳化安排；「不可相鄰」會依教室平面圖的實際距離進行檢查。</small></p>
+    <div class="row tight">
+      ${people('who')}
+      ${choose('zone', ['不限', '前排', '後排', '左側', '右側', '靠窗', '走道', '靠講臺'].map(z => opt(z, z)).join(''))}
+      ${btn('zone', '設定區域', 'ghost sm')}
+      ${btn('leader', '★ 切換組長', 'amber sm')}
+    </div>
+    ${marked.length ? `<div class="row tight">${marked.map(x => `<span class="tag-chip ${c.leaders?.includes(x.id) ? 'star' : ''}">${esc(st(x.id))} ${c.leaders?.includes(x.id) ? '★' : ''} ${esc(c.zones?.[x.id] || '')}</span>`).join('')}</div>` : ''}
+    <div class="row tight" style="margin-top:10px">
+      ${people('nearA')}
+      <span>↔</span>
+      ${people('nearB', c.p[1]?.id)}
+      ${btn('near', '不可相鄰', 'ghost sm')}
+    </div>
+    ${(c.near || []).length ? `<div class="row tight">${c.near.map(([x, y], i) => btn('removeNear', no(x) + ' ↔ ' + no(y) + ' ×', 'warn sm', i)).join('')}</div>` : ''}
+    <div class="row tight" style="margin-top:10px">
+      <span style="font-size:14px">歷史比較深度：</span>
+      ${choose('depth', [1, 3, 5].map(n => opt(n, '最近 ' + n + ' 次', c.depth || 3)).join(''))}
+    </div>
+    <label class="row tight" style="cursor:pointer;font-size:14px">
+      <input id="fair" type="checkbox" ${checked(c.fair)}> 優先輪替前後排與左右區域（公平輪調）
+    </label>`;
+}
+
+// 各組可接受男生人數為實際出席比例乘以組員數的上下整數。
+function ratioReport(d){
+  const {total,unknown,boys,groups}=profile(d,d.grid);
+  if(!total||!groups.length)return '';
+  const rows=groups.map(({n,m,error},g)=>{
+    const ids=d.grid[g].filter(Boolean);
+    const f=ids.filter(x=>lookup(d,x).g==='F').length;
+    const lo=Math.floor(n*boys.size/total),hi=Math.ceil(n*boys.size/total);
+    const target=lo+' 男 '+(n-lo)+' 女'+(lo===hi?'':' 或 '+hi+' 男 '+(n-hi)+' 女');
+    const fixed=ids.filter(x=>d.locks[x]||d.rules.some(([t,id,i])=>t==='at'&&id===x&&i===g));
+    const fm=fixed.filter(x=>boys.has(x)).length;
+    let note='符合';
+    if(!n)note='空組';
+    else if(unknown)note='請補齊出席學生性別';
+    else if(Math.abs(error)>=total){
+      if(fm>hi||fixed.length-fm>n-lo)note='鎖定或指定人數超過目標';
+      else if(d.balance===false)note='未啟用平衡';
+      else note='未達目標，可檢查同組限制、相鄰條件或手動換位';
+    }
+    return '<tr><td>第 '+(g+1)+' 組</td><td>'+(unknown||!n?'—':target)+'</td><td>'+m+' 男 '+f+' 女'+(n-m-f?'，待填 '+(n-m-f):'')+'</td><td>'+note+'</td></tr>';
+  }).join('');
+  return '<hr><h3>各組性別平衡</h3><p><small>依今天出席比例和各組實際人數計算。人數無法整除時，上下兩個整數都可接受。</small></p><div class="scroll"><table><thead><tr><th>組別</th><th>目標</th><th>目前</th><th>檢查結果</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function analysisTableHTML() {
+  const history = c.h.slice(0, c.depth || 3);
+  const rowsHTML = c.grid.map((a, g) => {
+    const n = a.filter(Boolean);
+    const pairs = sum(n.map(x => n.filter(y => x < y && history.some(h => h.grid.some(v => v.includes(x) && v.includes(y)))).length));
+    const missed = n.filter(x => c.zones?.[x] && !seatArea(c, g, a.indexOf(x)).includes(c.zones[x]));
+    const leaderCount = n.filter(x => c.leaders?.includes(x)).length;
+    return `<tr>
+      <td><b>第 ${g + 1} 組</b></td>
+      <td>${leaderCount ? `<span class="pill accent">★ ${leaderCount}</span>` : '0'}</td>
+      <td>${pairs} 對</td>
+      <td>${missed.length ? missed.map(no).join('、') : '<span style="color:var(--success)">全部符合</span>'}</td>
+    </tr>`;
+  }).join('');
+  return `
+    <hr>
+    ${ratioReport(c)}
+    <h3>最近 ${history.length} 次歷史紀錄比較</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>組別</th><th>組長人數</th><th>歷史重複配對</th><th>區域偏好未符合（座號）</th></tr></thead>
+        <tbody>${rowsHTML}</tbody>
+      </table>
+    </div>`;
+}
+
+/* Tab 0: Roster & Attendance */
+function rosterPage() {
+  let s = lookup(c, edit) || {};
+  return `<section class="half">
+    <article>
+      <div class="row tight">
+        <h2>全班名單</h2>
+        <span class="pill accent">全班 ${c.p.length} 人</span>
+        <span class="pill">出席 ${active(c).length} 人</span>
+      </div>
+      ${balanceSummary()}
+      <details ${c.p.some(x => x.g === 'U') ? 'open' : ''}>
+        <summary>快速批次設定全班性別</summary>
+        <p style="margin-top:8px"><small>填入全班<b>男生座號</b>，其餘座號將自動設為女生；也可直接在下方名單逐位修改。</small></p>
+        <textarea id="boys" rows="2" placeholder="例如：1、3、05、7">${c.p.filter(x => x.g === 'M').map(x => no(x.id)).join('、')}</textarea>
+        <div class="row tight">
+          ${btn('setG', '套用全班性別', 'primary sm')}
+          ${btn('tab', '前往分組條件 →', 'ghost sm', 1)}
+        </div>
+      </details>
+      <div class="row">
+        <input id="query" placeholder="搜尋姓名或座號..." value="${esc(search)}" style="flex:1;min-width:150px">
+        ${btn('all', '全員出席', 'ghost')}
+      </div>
+      <details>
+        <summary>快速貼上出席座號或姓名</summary>
+        <p style="margin-top:8px"><small>貼上今日出席的座號或姓名（空白、逗號或頓號分隔），未列出者將設為缺席。</small></p>
+        <textarea id="att" rows="2" placeholder="例如：1 2 3 5 或 01、02、03"></textarea>
+        <div class="row tight">${btn('att', '套用出席名單', 'primary sm')}</div>
+      </details>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>出席</th><th>座號／姓名</th><th>排名</th><th>性別</th><th>操作</th></tr></thead>
+          <tbody>
+            ${c.p.slice().sort((a, b) => a.id - b.id).map(x => `
+              <tr data-id="${x.id}">
+                <td><input type="checkbox" aria-label="${no(x.id)}出席" data-att="${x.id}" ${checked(!c.abs.includes(x.id))}></td>
+                <td><b>${no(x.id)}</b> ${esc(x.name)}</td>
+                <td>${x.r || '—'}</td>
+                <td><select class="gender-select" data-gender="${x.id}" aria-label="${x.id}號性別">${x.g === 'U' ? opt('U', '待填', 'U') : ''}${opt('M', '男', x.g) + opt('F', '女', x.g)}</select></td>
+                <td style="white-space:nowrap">${btn('edit', '編輯', 'ghost sm', x.id)} ${btn('del', '刪除', 'warn sm', x.id)}</td>
+              </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:24px">尚無學生資料，請於右側新增或貼上匯入。</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article>
+      <h2>${edit ? '編輯 ' + no(edit) + ' 號學生' : '新增學生'}</h2>
+      <div class="row">
+        <input id="n" type="number" placeholder="座號" value="${s.id || ''}" ${edit ? 'disabled' : ''}>
+        <input id="nm" placeholder="姓名" value="${esc(s.name || '')}" style="flex:1;min-width:120px">
+        <input type="number" id="rank" placeholder="排名（選填）" value="${s.r || ''}">
+        ${choose('gender', opt('', '性別') + opt('M', '男', s.g) + opt('F', '女', s.g))}
+      </div>
+      <div class="row">
+        ${btn('add', edit ? '儲存變更' : '加入名單', 'primary')}
+        ${edit ? btn('edit', '取消編輯', 'ghost', '0') : ''}
+      </div>
+      <hr>
+      <h2>從 Excel / 試算表批次貼上</h2>
+      <p><small>每人一行，可貼上<b>座號、姓名、性別</b>或<b>座號、姓名、排名、性別</b>。排名可留空，支援 Tab、逗號、空格。</small></p>
+      <textarea id="bulk" rows="6" placeholder="01 王小明 男&#10;02 林小美 女"></textarea>
+      <div class="row">
+        ${choose('mode', opt(0, '追加至現有名單') + opt(1, '取代全班（重設規則與歷史）'))}
+        ${btn('bulk', '檢查並匯入', 'primary')}
+      </div>
+      <hr>
+      <p><small>調整出席或新增學生後需重新分組。學生缺席期間會暫停套用其鎖定與限制規則。</small></p>
+      <div class="row">
+        ${btn('clear', '清空此班資料', 'warn')}
+        ${btn('sample', '另建 402 示範班', 'ghost')}
+        ${btn('baseline', '記住課前狀態', 'ghost')}
+        ${btn('resume', '回到課前狀態', 'amber', '', !c.h.some(x => x.base))}
+      </div>
+    </article>
+  </section>`;
+}
+
+/* Tab 1: Group Settings & Constraints */
+function capacities(n, k) {
+  check(Number.isInteger(n) && n >= 1 && n <= 120, '人數請填 1～120');
+  check(Number.isInteger(k) && k >= 2 && k <= 30, '組數請填 2～30');
+  check(n <= 60 * k, '每組最多 60 人，請增加組數');
+  return seq(k).map(i => Math.max(1, Math.floor(n / k) + (i < n % k ? 1 : 0)));
+}
+
+function sizePanel() {
+  const n = active(c).length || c.p.length || sum(c.cap);
+  return `<article class="size-card hide">
+    <div class="row tight" style="margin-top:0">
+      <h2>人數與組數快速配置</h2>
+      <span class="pill accent">全班 ${c.p.length} 人</span>
+      <span class="pill">出席 ${active(c).length} 人</span>
+    </div>
+    <div class="row">
+      <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600">預計人數 <input type="number" min="1" max="120" id="countN" value="${n}"></label>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600">分成 <input type="number" min="2" max="30" id="countK" value="${c.cap.length}"> 組</label>
+      ${btn('useRoster', '帶入全班', 'ghost sm')}
+      ${btn('useActive', '帶入出席', 'ghost sm')}
+      ${btn('applySize', '套用座位容量', 'primary sm')}
+      ${btn('quickClass', '＋ 另建座號班級', 'amber sm')}
+    </div>
+    <p id="distribution" style="font-weight:600;color:var(--primary-text);margin:6px 0"></p>
+    <small>「套用座位容量」只調整組別席數並保留名單；「另建座號班級」可快速產生座號名單，免填排名即可依性別平衡隨機分組。</small>
+  </article>`;
+}
+
+function previewSize() {
+  const el = $('distribution');
+  if (!el) return;
+  try {
+    const n = +val('countN'), cap = capacities(n, +val('countK')), diff = sum(cap) - active(c).length;
+    el.textContent = '各組席數：' + cap.join(' ／ ') + '（共 ' + sum(cap) + ' 席，' + (diff < 0 ? '目前出席尚缺 ' + (-diff) + ' 席' : diff ? '空 ' + diff + ' 席' : '剛好坐滿') + '）';
+  } catch (e) {
+    el.textContent = e.message;
+  }
+}
+
+async function applySize(create) {
+  const n = +val('countN'), cap = capacities(n, +val('countK'));
+  if (create) {
+    const name = await uiPrompt({
+      title: '另建座號班級',
+      message: '建立後將自動產生 1～' + n + ' 號名單，接著可直接補填性別並開始分組。',
+      defaultValue: '新班級 ' + (db.classes.length + 1),
+      confirmText: '建立班級'
+    });
+    if (!name) return;
+    const d = fresh(name);
+    d.cap = cap;
+    d.pos = seq(cap.length);
+    d.method = 'random';
+    d.p = seq(n).map(i => ({ id: i + 1, name: '號', g: 'U', r: 0 }));
+    d.layout = getPresetLayout(cap.length, 'u');
+    d.balance = true;
+    validate(d);
+    switchTo(db.classes.push(d) - 1);
+    toast('已建立座號班級「' + name + '」，請設定性別');
+    return;
+  }
+  check(sum(cap) >= active(c).length, '座位少於出席人數，請先調整名單或勾選缺席');
+  check(!c.rules.some(([t, x, y]) => t === 'at' && y >= cap.length), '請先修改超出新組數的指定組別規則');
+  if (cap.join() === c.cap.join()) return toast('目前座位容量已符合此設定');
+  check(!Object.keys(c.locks).length, '請先解除所有鎖定座位再調整容量');
+  const ok = await uiConfirm({
+    title: '套用新座位容量',
+    message: `即將改為 ${cap.length} 組（共 ${sum(cap)} 席）。\n系統會保留名單、規則與歷史，僅清除目前座位；若組數改變將重設桌型，確定套用嗎？`,
+    confirmText: '套用容量'
+  });
+  if (!ok) return;
+  changeCap(cap);
+  tab = 1;
+  render();
+  toast('已套用新容量，請按「重新分組」');
+}
+
+function settingsPage() {
+  return sizePanel() + `<section class="half">
+    <article>
+      <div class="row tight">
+        <h2>組別與座位容量</h2>
+        <span class="pill accent">共 ${c.cap.length} 組 · ${sum(c.cap)} 席</span>
+        <span class="pill">出席 ${active(c).length} 人</span>
+      </div>
+      <p><small>支援 4～8 組自訂教室排版（最多可至 30 組）。修改組數或容量後需重新分組。</small></p>
+      ${c.cap.map((n, i) => `
+        <div class="rule-item">
+          <span style="font-weight:700">第 ${i + 1} 組</span>
+          <div class="row tight" style="margin:0">
+            ${btn('minus', '−', 'ghost sm', i)}
+            <span style="min-width:48px;text-align:center;font-weight:700">${n} 人</span>
+            ${btn('plus', '＋', 'ghost sm', i)}
+            ${btn('remove', '移除', 'warn sm', i)}
+          </div>
+        </div>`).join('')}
+      <div class="row">
+        ${btn('more', '＋ 新增一組')}
+        ${btn('even', '依出席人數平均分配', 'ghost')}
+        ${btn('default', '重設 5 組預設', 'ghost')}
+      </div>
+      <hr>
+      <h3>快速分組執行</h3>
+      ${runPanelHTML()}
+    </article>
+
+    <article>
+      <h2>分組限制條件</h2>
+      <div class="row">
+        ${people('a')}
+        ${choose('type', opt('ban', '禁止同組') + opt('pair', '必須同組') + opt('at', '指定組別'))}
+        ${people('b', c.p[1]?.id)}
+        ${gs('target')}
+        ${btn('rule', '加入規則', 'primary')}
+      </div>
+      <p><small>指定組別時請從組別選單挑選。缺席學生的條件將暫時略過。</small></p>
+      ${c.rules.map(([t, a, b], i) => `
+        <div class="rule-item">
+          <span>${esc(st(a) + (t === 'at' ? ' → 第 ' + (b + 1) + ' 組' : (t === 'ban' ? ' ✕ 禁止同組 ' : ' ★ 必須同組 ') + st(b)))}</span>
+          ${btn('unrule', '移除', 'warn sm', i)}
+        </div>`).join('') || '<div class="alert-box info">目前尚未設定分組限制條件。</div>'}
+      <hr>
+      <h3>已鎖定座位</h3>
+      ${locksHTML()}
+      ${advancedPrefsHTML()}
+    </article>
+  </section>`;
+}
+
+/* Classroom Seating Layout Renderer (Tab 2 Analysis, Tab 3 Floorplan, Projection) */
+function renderGroupCard(g, slotIdx, { flip, conf, isAnalysis, isFloorplan }) {
+  const a = c.grid[g];
+  const present = a.filter(Boolean);
+  const males = present.filter(x => lookup(c, x).g === 'M').length;
+  const theme = GROUP_THEMES[g % GROUP_THEMES.length];
+  const bad = !project && conf.some(item => item.groups.includes(g));
+  const w = isFloorplan ? groupCols(c, g) : 2;
+
+  const editingClass = (isFloorplan && layoutEdit && !project)
+    ? ' layout-movable' + (pickedSlot === slotIdx ? ' layout-picked' : '')
+    : '';
+
+  const dragAttrs = (isFloorplan && layoutEdit && !project)
+    ? `draggable="true" data-group-slot="${slotIdx}" data-a="pick-group" data-v="${slotIdx}"`
+    : (isFloorplan ? `data-group-slot="${slotIdx}"` : '');
+
+  return `
+    <div class="group${bad ? ' conflict' : ''}${editingClass}"
+         style="--c:${theme.c};--b:${theme.b};--a:${theme.a}"
+         ${dragAttrs}>
+      <div class="group-head">
+        <span class="group-title">第 ${g + 1} 組</span>
+        <span class="group-tools">
+          <span class="group-count">${present.length} 人</span>
+          ${isFloorplan && !project && !layoutEdit ? btn('turn', '↻', 'btn-turn hide', g) : ''}
+        </span>
+      </div>
+      <div class="seats" style="grid-template-columns:repeat(${w}, minmax(0, 1fr))">
+        ${seq(a.length).map(q => {
+          const targetIdx = flip ? a.length - 1 - q : q;
+          const j = isFloorplan ? seq(a.length).find(idx => seatOrderIndex(c, g, idx) === targetIdx) : q;
+          const id = a[j];
+          const v = g + ',' + j;
+          const isLocked = id && c.locks[id];
+          const isLeader = !project && id && c.leaders?.includes(id);
+          const isSingle = w === 2 && a.length % 2 === 1 && (flip ? q === 0 : q === a.length - 1);
+          const seatDisabled = project || layoutEdit;
+          return `<button type="button"
+            class="seat ${!id ? 'empty-seat ' : ''}${!project && isLocked ? 'locked ' : ''}${sel === v ? 'pick' : ''}"
+            style="${isSingle ? 'grid-column:1/-1;justify-self:center;width:62%' : ''}"
+            ${seatDisabled ? 'tabindex="-1"' : `data-a="seat" data-v="${v}" draggable="${!!(id && !isLocked && !lock)}"`}>
+            ${id
+              ? `${!project && isLocked ? ICONS.lock : ''}${isLeader ? '<span class="leader-star" title="組長">★</span>' : ''}<span class="sno">${no(id)}</span><span>${esc(lookup(c, id).name)}</span>`
+              : '空位'}
+          </button>`;
+        }).join('')}
+      </div>
+      ${!project && isAnalysis ? `
+        <div class="group-meta">
+          <span>男 ${males}</span>
+          <span>女 ${present.filter(x => lookup(c, x).g === 'F').length}</span>
+          ${present.some(x => lookup(c, x).g === 'U') ? '<span style="color:var(--warn)">性別未齊</span>' : ''}
+          <span>均排 ${present.length && present.every(x => lookup(c, x).r) ? (sum(present.map(x => lookup(c, x).r)) / present.length).toFixed(1) : '—'}</span>
+        </div>` : ''}
+    </div>`;
+}
+
+function seatingCanvasHTML() {
+  const flip = project !== reverse; // true = Student View (Board at top), false = Teacher View (Podium at bottom)
+  const conf = issues(c, c.grid);
+  const isAnalysis = tab === 2 && !project;
+  const isFloorplan = tab === 3 || project;
+
+  // Analysis tab shows clean responsive cards sorted by group number + history comparison table
+  if (isAnalysis) {
+    return `<div class="cards-grid">
+      ${seq(c.cap.length).map(g => renderGroupCard(g, c.pos.indexOf(g), { flip: false, conf, isAnalysis: true, isFloorplan: false })).join('')}
+    </div>${analysisTableHTML()}`;
+  }
+
+  // Floorplan mode: uses c.layout (rows x cols) and c.layout.coords[slotIdx]
+  const { rows, cols, coords, board = 1, door = 0, gap = 18 } = c.layout;
+  const cellMap = new Map();
+  coords.forEach(([r, col], slotIdx) => {
+    const dr = flip ? rows - 1 - r : r;
+    const dc = flip ? cols - 1 - col : col;
+    cellMap.set(dr + ',' + dc, slotIdx);
+  });
+
+  // Determine a nice center label cell when not editing layout
+  const centerR = Math.floor(rows / 2);
+  const centerC = Math.floor(cols / 2);
+  let centerShown = false;
+
+  const cells = [];
+  for (let r = 0; r < rows; r++) {
+    for (let col = 0; col < cols; col++) {
+      const key = r + ',' + col;
+      if (cellMap.has(key)) {
+        const slotIdx = cellMap.get(key);
+        const g = c.pos[slotIdx];
+        cells.push(renderGroupCard(g, slotIdx, { flip, conf, isAnalysis: false, isFloorplan: true }));
+      } else if (layoutEdit && !project) {
+        // Store logical Teacher-view coords on the drop zone
+        const tr = flip ? rows - 1 - r : r;
+        const tc = flip ? cols - 1 - col : col;
+        cells.push(`<button type="button" class="empty-slot" data-a="drop-empty" data-v="${tr},${tc}" data-empty-cell="${tr},${tc}">
+          ${pickedSlot >= 0 ? '＋ 移至此格' : '空位格'}
+        </button>`);
+      } else {
+        const showZone = !centerShown && r === centerR && col === centerC && rows >= 2 && cols >= 3;
+        if (showZone) centerShown = true;
+        cells.push(showZone ? '<div class="activity-zone">中央活動區</div>' : '<div></div>');
+      }
+    }
+  }
+
+  const boardCol = flip ? 3 - board : board + 1;
+  const doorText = door === 2 ? '' : '　·　' + ((door === 0) !== flip ? '左' : '右') + '側門';
+  const frontBar = `<div class="room-bar-wrap"><div class="room-bar board" style="grid-column:${boardCol}">${flip ? '黑　板　／　講　臺' : '講　臺　（教師視角）'}</div></div>`;
+  const backBar = `<div class="room-bar back">教 室 後 方${doorText}</div>`;
+
+  return `
+    <div class="scroll">
+      <div class="room-shell">
+        ${flip ? frontBar : backBar}
+        <div class="room-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));column-gap:${gap}px">
+          ${cells.join('')}
+        </div>
+        ${flip ? backBar : frontBar}
+      </div>
+    </div>`;
+}
+
+function layoutToolbarHTML() {
+  if (tab !== 3 || !c.grid.length) return '';
+  const k = c.cap.length;
+  const { preset, rows, cols, seatDir, board = 1, door = 0, gap = 18 } = c.layout;
+  const gridOptions = [
+    [1, 4], [1, 5], [2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [3, 4], [4, 3], [4, 4]
+  ].filter(([r, col]) => r * col >= k);
+
+  return `
+    <div class="layout-toolbar hide">
+      <span style="font-size:13px;font-weight:700;color:var(--text-secondary)">教室版型：</span>
+      ${k >= 4 && k <= 8 ? `
+        ${btn('preset', 'U 型互動', preset === 'u' ? 'on sm' : 'ghost sm', 'u')}
+        ${btn('preset', '島嶼分組', preset === 'grid' ? 'on sm' : 'ghost sm', 'grid')}
+        ${btn('preset', '雙翼排坐', preset === 'wings' ? 'on sm' : 'ghost sm', 'wings')}
+        ${btn('preset', '傳統直排', preset === 'rows' ? 'on sm' : 'ghost sm', 'rows')}
+      ` : `<span class="pill">${k} 組自動網格</span>`}
+      ${btn('toggleLayoutEdit', ICONS.move + (layoutEdit ? ' 完成自訂排版' : ' 自訂排版'), layoutEdit ? 'primary sm' : 'amber sm')}
+      ${layoutEdit ? `
+        <span style="font-size:13px;color:var(--text-muted);margin-left:4px">網格：</span>
+        ${choose('gridSize', gridOptions.map(([r, col]) => opt(r + 'x' + col, col + ' 欄 × ' + r + ' 列', rows + 'x' + cols)).join(''), 'sm')}
+        ${choose('seatDir', opt('auto', '席位：自動', seatDir) + opt('grid2', '席位：兩欄對坐', seatDir) + opt('row', '席位：一字橫排', seatDir) + opt('col1', '席位：單欄直排', seatDir), 'sm')}
+      ` : ''}
+    </div>
+    <details class="hide" style="margin:0 0 14px">
+      <summary>進階教室環境設定、範本與部分組別重抽</summary>
+      <div class="row tight" style="margin-top:10px">
+        <span style="font-size:13.5px">講臺位置：</span>${choose('board', [0, 1, 2].map(i => opt(i, ['左', '中', '右'][i], board)).join(''))}
+        <span style="font-size:13.5px;margin-left:6px">教室門：</span>${choose('door', [0, 1, 2].map(i => opt(i, ['左側', '右側', '不顯示'][i], door)).join(''))}
+        <span style="font-size:13.5px;margin-left:6px">走道寬度：</span>${choose('gap', [8, 18, 34].map(x => opt(x, x === 8 ? '窄' : x === 18 ? '一般' : '寬', gap)).join(''))}
+        ${btn('saveLayout', '記住目前版型', 'ghost sm')}
+        ${btn('loadLayout', '套用常用版型', 'ghost sm', '', !c.template)}
+      </div>
+      <hr style="margin:10px 0">
+      <div class="row tight">
+        <span style="font-size:13.5px;font-weight:700">保留組別：</span>
+        ${c.cap.map((_, g) => `<label style="font-size:13.5px;cursor:pointer"><input type="checkbox" name="keep" value="${g}"> 第 ${g + 1} 組</label>`).join('')}
+        ${btn('partial', '其餘學生重新分組', 'primary sm')}
+      </div>
+    </details>`;
+}
+
+/* Tab 2 & Tab 3: Seating & Analysis */
+function seatingPage() {
+  let problems = issues(c, c.grid), has = c.grid.length;
+  return `<section>
+    <article>
+      <div class="row tight" style="margin-bottom:12px">
+        <h2>${tab === 2 ? '分組統計與分析' : '教室座位配置'}</h2>
+        <span class="pill accent">${c.cap.length} 組 · ${active(c).length} 人</span>
+        ${tab === 3 ? `<span class="pill">${PRESET_LABELS[c.layout.preset] || '自訂'}</span>` : ''}
+        ${tab === 3 && has ? btn('flip', ICONS.flip + (reverse ? ' 學生視角' : ' 教師視角'), 'ghost sm end hide') : ''}
+      </div>
+
+      ${layoutToolbarHTML()}
+
+      ${layoutEdit && has ? `
+        <div class="alert-box info">
+          <b>自訂教室排版模式：</b>直接<b>拖曳小組卡片</b>到任意空格或另一組交換位置，也可以<b>點選小組後再點空格</b>移動。完成後按「完成自訂排版」。
+        </div>` : ''}
+
+      ${has ? seatingCanvasHTML() : '<div class="alert-box info">目前尚未產生分組結果。請確認名單與出席後，點擊右側「重新分組」。</div>'}
+
+      ${has ? `<div class="row hide" style="margin-top:16px">
+        ${btn('snapshot', '儲存本次座位', 'primary')}
+        ${btn('start', ICONS.sparkles + ' 分組揭曉', 'amber')}
+        ${btn('copy', '複製文字名單', 'ghost')}
+        ${btn('print', '列印學生版', 'ghost')}
+        ${btn('teacherPrint', '教師列印', 'ghost')}
+        ${btn('csv', '匯出教師 CSV', 'ghost')}
+        ${btn('empty', '清除結果', 'warn end')}
+      </div>` : ''}
+    </article>
+
+    <aside>
+      <div class="row tight" style="justify-content:space-between;margin-top:0">
+        <h3 style="margin:0">座位微調</h3>
+        <div class="row tight" style="margin:0">${opBtns()}</div>
+      </div>
+      <p style="font-size:13.5px;color:var(--text-secondary);margin:8px 0">
+        ${layoutEdit ? '目前為「自訂排版模式」，結束後可調整個別座位。' : lock ? '請點選學生以「鎖定」或「解鎖」該座位。' : sel ? '請點選目標座位換位，或再點一次取消。' : '拖曳或依序點選兩個座位即可互換。'}
+      </p>
+      <div class="row tight">
+        ${btn('lock', lock ? '完成鎖定' : '鎖定個別座位', lock ? 'on' : 'ghost', '', layoutEdit)}
+      </div>
+      <details>
+        <summary>鎖定清單（${Object.keys(c.locks).length}）</summary>
+        <div style="margin-top:8px">${locksHTML()}</div>
+      </details>
+
+      ${has ? (problems.length
+        ? `<div class="alert-box warn"><b>發現 ${problems.length} 項規則衝突</b><br>${problems.map(x => esc(x.msg)).join('<br>')}</div>`
+        : '<div class="alert-box ok">✓ 完全符合所有分組規則</div>') : ''}
+      ${overlapHTML()}
+
+      <hr>
+      <h3>重新分組</h3>
+      ${runPanelHTML()}
+
+      <hr>
+      <h3>整組位置輪調</h3>
+      <div class="row tight">${gs('from', 0)} <span>⇄</span> ${gs('to', 1)}</div>
+      <div class="row tight">
+        ${btn('exchange', '兩組互換', 'ghost sm')}
+        ${btn('rotate', '全班輪替一格', 'ghost sm')}
+      </div>
+      <small>組員與座位數會隨組移動；含鎖定座位的組別請先解鎖。</small>
+    </aside>
+  </section>`;
+}
+
+/* Tab 4: History */
+function historyPage() {
+  return `<article>
+    <h2>歷史分組紀錄</h2>
+    <p><small>儲存的座位紀錄會完整保留當時的名單、出席、規則與教室排版。還原後也可使用「復原」按鈕回到前一步。</small></p>
+    ${c.h.map((h, i) => `
+      <details>
+        <summary>${esc(h.date)}　<span class="pill" style="margin-left:6px">${h.grid.flat().filter(Boolean).length} 人</span></summary>
+        <div style="margin:10px 0">
+          ${h.grid.map((g, j) => `<p style="margin:5px 0"><b>第 ${j + 1} 組：</b>${g.filter(Boolean).map(x => esc(no(x) + ' ' + lookup(h.snap || c, x).name)).join('、')}</p>`).join('')}
+        </div>
+        <div class="row tight">
+          ${btn('restore', '還原此紀錄', 'primary sm', i, !h.snap)}
+          ${btn('drop', '刪除', 'warn sm', i)}
+        </div>
+      </details>`).join('') || '<div class="alert-box info">尚未儲存任何分組紀錄。您可以在「教室座位」頁面點擊「儲存本次座位」。</div>'}
+  </article>`;
+}
+
+/* Tab 5: Backup & Multi-Class */
+function backupPage() {
+  return `<section class="half">
+    <article>
+      <h2>班級管理</h2>
+      <p><small>目前班級：<b>${esc(c.name)}</b>（共 ${db.classes.length} 個班級）</small></p>
+      <div class="row">
+        ${btn('new', '＋ 新增班級', 'primary')}
+        ${btn('rename', '重新命名', 'ghost')}
+        ${btn('deleteClass', '刪除此班', 'warn')}
+      </div>
+      <hr>
+      <h2>離線完整備份</h2>
+      <p><small>JSON 備份檔包含所有班級的學生姓名、排名、分組條件、自訂教室排版與歷史紀錄。更換電腦、瀏覽器或清除快取前請務必下載備份。</small></p>
+      <div class="row">${btn('backup', '下載全部班級備份 (.json)', 'primary')}</div>
+    </article>
+
+    <article>
+      <h2>匯入備份檔</h2>
+      <p><small>相容 V3.0～V3.7 與舊版 V2 備份 JSON。若舊班級未自動出現，請從舊版下載 JSON 再匯入。匯入時會以新班級加入，不會覆蓋現有班級資料。</small></p>
+      <div class="row"><input type="file" accept=".json" id="file" style="width:100%"></div>
+      <hr>
+      <h3>隱私與投影說明</h3>
+      <p><small>「學生投影模式」與「列印學生版」僅顯示組別、座號與姓名，會自動隱藏排名、規則衝突與鎖定狀態，方便安心投放於教室大螢幕。</small></p>
+    </article>
+  </section>`;
+}
+
+/* Main Render Function */
+function render() {
+  document.body.className = project ? 'project' : '';
+  const title = esc(c.name);
+
+  if (project) {
+    toast('');
+    if (stage) {
+      $('app').innerHTML = `
+        <article class="stage-card">
+          <h1 style="justify-content:center;font-size:clamp(24px,3vw,36px)">${title} <span class="brand-badge">今日出席 ${active(c).length} 人</span></h1>
+          <p class="stage-names">${active(c).map(x => esc(st(x.id))).join('　')}</p>
+          <div class="row" style="justify-content:center">
+            ${btn('reveal', ICONS.sparkles + ' 開始揭曉分組', 'primary')}
+            ${btn('back', '離開投影', 'ghost')}
+          </div>
+        </article>`;
+      return;
+    }
+    $('app').innerHTML = `
+      <header class="topbar">
+        <h1>${title} <span class="brand-badge">教室座位表</span></h1>
+        <div class="row tight end hide" style="margin:0">
+          ${btn('draw', ICONS.sparkles + ' 重新分組', 'primary sm')}
+          ${btn('full', '全螢幕', 'ghost sm')}
+          ${btn('paper', '列印', 'ghost sm')}
+          ${btn('back', '離開投影', 'warn sm')}
+        </div>
+      </header>
+      <article>${seatingCanvasHTML()}</article>`;
+    return;
+  }
+
+  const needBackup = !db.backup || (Date.now() - db.backup > 604800000);
+  $('app').innerHTML = `
+    <header class="topbar">
+      ${choose('class', db.classes.map((o, i) => opt(i, o.name, db.i)).join(''))}
+      ${btn('new', '＋', 'ghost sm')}
+      <h1>Bee 老師智慧班級經營系統 <span class="brand-badge">V3.7</span></h1>
+      ${btn('project', ICONS.project + ' 學生投影', 'primary end', '', !c.grid.length)}
+    </header>
+    <nav class="tabs">
+      ${TABS.map((t, i) => btn('tab', ICONS[t.icon] + '<span>' + t.label + '</span>', i === tab ? 'on' : '', i)).join('')}
+    </nav>
+    ${err ? `<div class="alert-box warn">${esc(err)}</div>` : ''}
+    ${[rosterPage, settingsPage, seatingPage, seatingPage, historyPage, backupPage][tab]()}
+    <footer>
+      <div>${tab !== 2 && tab !== 3 ? opBtns() : ''}</div>
+      <small>${needBackup ? '建議下載本週備份 · ' : ''}100% 純離線運作 · ${err ? '請手動下載備份' : '資料自動儲存於本機瀏覽器'} ｜ ${title}</small>
+    </footer>`;
+
+  if(migrationNote){
+    const tip=document.createElement('p');
+    tip.textContent=migrationNote;
+    $('app').prepend(tip);
+  }
+  if (tab === 1) { toggleRule(); previewSize(); }
+  if ($('avoid')) $('avoid').disabled = c.method === 'snake';
+  if (tab === 0) filterRoster();
+}
+
+function filterRoster() {
+  const inp = $('query');
+  if (!inp) return;
+  let q = inp.value.trim();
+  search = q;
+  document.querySelectorAll('tr[data-id]').forEach(tr => {
+    const id = +tr.dataset.id;
+    tr.hidden = !(st(id).includes(q) || (q !== '' && +q === id));
+  });
+}
+
+function toggleRule() {
+  if (!$('type')) return;
+  $('target').hidden = val('type') !== 'at';
+  $('b').hidden = !$('target').hidden;
+}
+
+function download(name, content, type) {
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+/* =========================================================
+   7. Core Actions & Mutations (Async for Custom Modals)
+   ========================================================= */
+function revealAnimation() {
+  stage = false;
+  render();
+  const groups = document.querySelectorAll('.group');
+  groups.forEach((el, i) => {
+    if (el.animate) {
+      el.animate(
+        [{ opacity: 0, transform: 'translateY(18px) scale(0.96)' }, { opacity: 1, transform: 'none' }],
+        { duration: 460, delay: 720 + i * 300, fill: 'backwards', easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+  });
+  const strip = document.createElement('div');
+  strip.className = 'reveal-strip';
+  document.body.append(strip);
+  const names = active(c).map(x => x.name);
+  let step = 0;
+  const t = setInterval(() => {
+    strip.textContent = rnd(names).slice(0, 5).join('　');
+    if (++step > 8 || !project) {
+      clearInterval(t);
+      strip.remove();
+    }
+  }, 85);
+}
+
+async function moveSeat(v, w) {
+  if (v === w) { sel = ''; render(); return; }
+  let [g, j] = v.split(',').map(Number), [h, k] = w.split(',').map(Number);
+  let a = c.grid[g][j], b = c.grid[h][k];
+  check(a && !c.locks[a] && !c.locks[b], '請先解鎖相關座位再調整');
+  let nextGrid = copy(c.grid);
+  nextGrid[g][j] = b;
+  nextGrid[h][k] = a;
+  let p = issues(c, nextGrid);
+  if (p.length) {
+    const ok = await uiConfirm({
+      title: '座位衝突警告',
+      message: p.map(x => x.msg).join('、') + '。\n\n是否要保留警告並破例換位？',
+      confirmText: '破例換位',
+      danger: true
+    });
+    if (!ok) { sel = ''; render(); return; }
+  }
+  commit(d => { d.grid = nextGrid; }, '座位已互換');
+}
+
+function moveGroupSlotToEmpty(slotIdx, tr, tc) {
+  commit(d => {
+    d.layout.coords[slotIdx] = [tr, tc];
+    d.layout.preset = 'custom';
+  }, '已更新小組位置');
+}
+
+function swapGroupSlots(slotA, slotB) {
+  if (slotA === slotB) { pickedSlot = -1; render(); return; }
+  commit(d => {
+    const tmp = d.layout.coords[slotA];
+    d.layout.coords[slotA] = d.layout.coords[slotB];
+    d.layout.coords[slotB] = tmp;
+    d.layout.preset = 'custom';
+  }, '已交換兩組位置');
+}
+
+function changeCap(cap, remove = -1) {
+  check(cap.length >= 2, '至少須保留兩組');
+  check(!Object.keys(c.locks).length, '請先解除所有鎖定座位，再調整組數或容量');
+  if (remove >= 0) check(!c.rules.some(([t, a, b]) => t === 'at' && b === remove), '請先移除「指定至此組」的規則');
+  commit(d => {
+    const oldPreset = d.layout?.preset === 'custom' ? 'u' : (d.layout?.preset || 'u');
+    d.grid = [];
+    if (cap.length === d.cap.length) {
+      d.cap = cap;
+      delete d.desks;
+      return;
+    }
+    delete d.desks; delete d.cells; delete d.turn;
+    d.cap = cap;
+    d.pos = seq(cap.length);
+    d.layout = getPresetLayout(cap.length, oldPreset);
+    delete d.template;
+    if (remove >= 0) d.rules.forEach(r => { if (r[0] === 'at' && r[2] > remove) r[2]--; });
+  }, '已更新座位容量，請重新分組');
+}
+
+function attendance(abs) {
+  commit(d => { d.abs = abs; d.grid = []; }, '已更新出席狀態，請重新分組');
+}
+
+async function safe(fn) {
+  try {
+    await fn();
+  } catch (e) {
+    toast(e.message || '操作失敗');
+    if (tab === 0) filterRoster();
+  }
+}
+
+async function act(a, v) {
+  let i = +v, cap = c.cap.slice();
+
+  // Projection mode actions
+  if (project) {
+    if (a === 'reveal') return revealAnimation();
+    if (a === 'back') {
+      const ok = await uiConfirm({
+        title: '離開學生投影模式',
+        message: '請確認是否已停止對外投放，返回教師管理畫面？',
+        confirmText: '返回教師畫面'
+      });
+      if (ok) {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        stage = false;
+        project = false;
+        render();
+      }
+    }
+    if (a === 'full') {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else document.documentElement.requestFullscreen().catch(() => toast('請使用瀏覽器全螢幕功能（F11）'));
+    }
+    if (a === 'paper') window.print();
+    if (a === 'draw') {
+      const ok = await uiConfirm({
+        title: '重新分組',
+        message: '確定要依照目前設定立即重新分組並揭曉嗎？',
+        confirmText: '立即分組'
+      });
+      if (ok) {
+        try {
+          commit(d => { d.grid = solve(d); }, '已完成分組');
+          revealAnimation();
+        } catch {
+          toast('請老師返回管理畫面檢查人數與條件設定');
+        }
+      }
+    }
+    return;
+  }
+
+  switch (a) {
+    case 'resume': {
+      const j = c.h.findIndex(h => h.base);
+      check(j >= 0, '尚未建立課前狀態紀錄');
+      return act('restore', j);
+    }
+
+    case 'partial': {
+      const keep = Array.from(document.querySelectorAll('[name=keep]:checked'), t => +t.value);
+      check(c.grid.length && keep.length, '請先分組並勾選至少一組要保留的組別');
+      commit(d => {
+        const skip = keep.filter(g => d.grid[g].includes(0));
+        check(!skip.length, '保留組尚有空席，請先補滿或改用個別鎖定');
+        const work = copy(d);
+        keep.forEach(g => {
+          work.grid[g].forEach((x, j) => { if (x) work.locks[x] = [g, j]; });
+        });
+        d.grid = solve(work);
+      }, '已保留指定組別並重抽其餘學生');
+      break;
+    }
+
+    case 'zone':
+    case 'leader': {
+      const x = num(val('who'));
+      commit(d => {
+        if (a === 'zone') {
+          d.zones ??= {};
+          if (val('zone') === '不限') delete d.zones[x];
+          else d.zones[x] = val('zone');
+        } else {
+          d.leaders ??= [];
+          d.leaders = d.leaders.includes(x) ? d.leaders.filter(y => y !== x) : [...d.leaders, x];
+        }
+      }, a === 'zone' ? '已更新座位區域偏好' : '已切換組長標記');
+      break;
+    }
+
+    case 'near': {
+      const x = num(val('nearA')), y = num(val('nearB'));
+      commit(d => {
+        d.near ??= [];
+        check(x !== y && !d.near.some(p => p.includes(x) && p.includes(y)), '請選擇兩位不同且尚未設定的學生');
+        d.near.push([x, y]);
+      }, '已新增不可相鄰限制');
+      break;
+    }
+
+    case 'removeNear':
+      commit(d => d.near.splice(i, 1), '已移除不可相鄰限制');
+      break;
+
+    case 'turn':
+      commit(d => {
+        check(!Object.values(d.locks).some(([x]) => x === i), '含鎖定座位的組別請先解鎖再旋轉');
+        d.layout.turn[i] = ((d.layout.turn[i] || 0) + 1) % 4;
+      }, '已旋轉第 ' + (i + 1) + ' 組桌位方向');
+      break;
+
+    case 'saveLayout':
+      commit(d => {
+        d.template = { pos: copy(d.pos), layout: copy(d.layout) };
+      }, '已記住目前教室版型為常用範本');
+      break;
+
+    case 'loadLayout':
+      commit(d => {
+        check(d.template && d.template.pos.length === d.cap.length, '常用範本組數與目前不同');
+        check(!Object.keys(d.locks).length, '套用版型前請先解除所有鎖定座位');
+        d.pos = copy(d.template.pos);
+        d.layout = copy(d.template.layout);
+      }, '已套用常用教室版型');
+      break;
+
+    case 'applySize':
+    case 'quickClass':
+      return applySize(a === 'quickClass');
+
+    case 'useActive':
+    case 'useRoster':
+      $('countN').value = a === 'useActive' ? active(c).length : c.p.length;
+      previewSize();
+      break;
+
+    case 'setG': {
+      const draft = copy(c);
+      setGenders(draft, val('boys'));
+      const m = draft.p.filter(x => x.g === 'M').length;
+      const ok = await uiConfirm({
+        title: '套用全班性別',
+        message: `即將設定為：男生 ${m} 人、女生 ${draft.p.length - m} 人。\n套用後需重新分組，確定繼續嗎？`,
+        confirmText: '確定套用'
+      });
+      if (ok) commit(d => setGenders(d, val('boys')), '已套用全班性別，請重新分組');
+      break;
+    }
+
+    case 'tab':
+      tab = i;
+      resetUI();
+      render();
+      break;
+
+    case 'new':
+    case 'rename': {
+      const n = await uiPrompt({
+        title: a === 'rename' ? '重新命名班級' : '新增班級',
+        placeholder: '例如：503 班',
+        defaultValue: a === 'rename' ? c.name : '',
+        confirmText: a === 'rename' ? '儲存名稱' : '建立班級'
+      });
+      if (!n) return;
+      if (a === 'rename') commit(d => d.name = n, '已更新班級名稱');
+      else { switchTo(db.classes.push(fresh(n)) - 1); toast('已建立班級「' + n + '」'); }
+      break;
+    }
+
+    case 'sample':
+      switchTo(db.classes.push(demo()) - 1);
+      toast('已建立 402 示範班');
+      break;
+
+    case 'deleteClass': {
+      const ok = await uiConfirm({
+        title: '刪除班級',
+        message: `確定要永久刪除「${c.name}」的全部名單、規則與歷史紀錄嗎？此動作無法復原。`,
+        confirmText: '確認刪除',
+        danger: true
+      });
+      if (ok) {
+        db.classes.splice(db.i, 1);
+        if (!db.classes.length) db.classes.push(fresh('新班級'));
+        switchTo(0);
+        toast('已刪除班級');
+      }
+      break;
+    }
+
+    case 'clear': {
+      const ok = await uiConfirm({
+        title: '清空班級資料',
+        message: `確定要清空「${c.name}」的名單、分組條件與歷史紀錄嗎？`,
+        confirmText: '清空資料',
+        danger: true
+      });
+      if (ok) commit(d => Object.assign(d, fresh(d.name)), '已清空班級資料');
+      break;
+    }
+
+    case 'undo':
+    case 'redo': {
+      let [u, r] = a === 'undo' ? [undo, redo] : [redo, undo];
+      if (u.length) {
+        r.push(c);
+        db.classes[db.i] = c = u.pop();
+        sel = dragSeat = '';
+        pickedSlot = -1;
+        save();
+        render();
+        toast(a === 'undo' ? '已復原上一步' : '已重做');
+      }
+      break;
+    }
+
+    case 'edit':
+      edit = i;
+      render();
+      if (edit && $('nm')) $('nm').focus();
+      break;
+
+    case 'add': {
+      const rawRank = val('rank').trim();
+      const rawGender = val('gender');
+      const existing = edit ? lookup(c, edit) : null;
+      const rankVal = rawRank === '' ? 0 : num(rawRank);
+      const genderVal = rawGender || (existing && existing.g === 'U' ? 'U' : '');
+      check(['M', 'F', 'U'].includes(genderVal), '請選擇性別「男」或「女」');
+      const nameVal = val('nm').trim();
+      check(nameVal && nameVal.length <= 40, '請確認姓名（不可空白且不超過 40 字）');
+      const s = { id: num(val('n')), name: nameVal, r: rankVal, g: genderVal };
+      commit(d => {
+        if (edit) {
+          const idx=d.p.findIndex(x=>x.id===edit);
+          if(d.p[idx].g!==s.g||d.p[idx].r!==s.r)d.grid=[];
+          d.p[idx]=s;
+        }
+        else { d.p.push(s); d.grid = []; }
+      }, edit ? (existing.g!==s.g||existing.r!==s.r?'性別或排名已更新，請重新分組':'已更新學生資料') : '已新增學生');
+      break;
+    }
+
+    case 'del': {
+      const target = lookup(c, i);
+      const ok = await uiConfirm({
+        title: '刪除學生',
+        message: `確定要刪除「${no(i)} ${target ? target.name : ''}」與其相關規則嗎？`,
+        confirmText: '刪除',
+        danger: true
+      });
+      if (ok) {
+        commit(d => {
+          d.p = d.p.filter(s => s.id !== i);
+          d.abs = d.abs.filter(x => x !== i);
+          d.rules = d.rules.filter(([t, x, y]) => x !== i && (t === 'at' || y !== i));
+          delete d.locks[i];
+          if (d.zones) delete d.zones[i];
+          if (d.leaders) d.leaders = d.leaders.filter(x => x !== i);
+          if (d.near) d.near = d.near.filter(pair => !pair.includes(i));
+          d.grid = [];
+          d.h.filter(h => !h.snap).forEach(h => h.grid = h.grid.map(g => g.filter(x => x !== i)));
+        }, '已刪除學生');
+      }
+      break;
+    }
+
+    case 'bulk': {
+      let p = parse(val('bulk')), replace = +val('mode');
+      if (replace) {
+        const ok = await uiConfirm({
+          title: '取代全班名單',
+          message: `即將匯入 ${p.length} 位學生並重設本班原有的規則、座位與歷史紀錄，確定繼續嗎？`,
+          confirmText: '取代並匯入',
+          danger: true
+        });
+        if (!ok) return;
+      }
+      commit(d => {
+        if (replace) Object.assign(d, fresh(d.name), { cap: d.cap, pos: d.pos, layout: d.layout, balance: true });
+        if((replace||!d.p.length)&&p.some(x=>!x.r))d.method='random';
+        d.p.push(...p);
+        d.grid = [];
+      }, '成功匯入 ' + p.length + ' 位學生');
+      break;
+    }
+
+    case 'all': attendance([]); break;
+
+    case 'att': {
+      let tokens = val('att').normalize('NFKC').split(/[\s,，、]+/).filter(Boolean);
+      let ids = tokens.map(t => {
+        let m = c.p.filter(s => /^\d+$/.test(t) ? s.id === +t : s.name === t);
+        check(m.length === 1, '找不到或有重名，請核對「' + t + '」');
+        return m[0].id;
+      });
+      attendance(ids.length ? c.p.filter(s => !ids.includes(s.id)).map(s => s.id) : []);
+      break;
+    }
+
+    case 'minus': case 'plus': cap[i] += a === 'plus' ? 1 : -1; changeCap(cap); break;
+    case 'remove': cap.splice(i, 1); changeCap(cap, i); break;
+    case 'more': changeCap([...cap, 4]); break;
+    case 'default':
+      check(active(c).length <= 22, '出席人數超過 22 人，請使用上方「人數與組數」自訂容量');
+      changeCap([4, 5, 4, 5, 4]);
+      break;
+
+    case 'even': {
+      let n = active(c).length, k = cap.length;
+      check(n >= k, '出席人數少於組數，請先減少組數');
+      changeCap(cap.map((_, idx) => Math.floor(n / k) + (idx < n % k ? 1 : 0)));
+      break;
+    }
+
+    case 'rule':
+      commit(d => {
+        let t = val('type'), x = num(val('a')), y = +val(t === 'at' ? 'target' : 'b');
+        if (t === 'at') d.rules = d.rules.filter(r => r[0] !== t || r[1] !== x);
+        d.rules.push([t, x, y]);
+      }, '已新增分組規則');
+      break;
+
+    case 'unrule': commit(d => d.rules.splice(i, 1), '已移除規則'); break;
+    case 'unlock': commit(d => delete d.locks[i], '已解鎖座位'); break;
+
+    case 'run':
+      commit(d => { d.grid = solve(d); }, '智慧分組完成');
+      tab = 3;
+      layoutEdit = false;
+      render();
+      break;
+
+    case 'empty': commit(d => d.grid = [], '已清除分組結果'); break;
+
+    case 'lock':
+      lock = !lock;
+      sel = '';
+      render();
+      break;
+
+    case 'seat': {
+      if (layoutEdit) return;
+      let [g, j] = v.split(',').map(Number), x = c.grid[g][j];
+      if (lock) {
+        check(x, '空位無法鎖定');
+        commit(d => {
+          if (d.locks[x]) delete d.locks[x];
+          else d.locks[x] = [g, j];
+        }, c.locks[x] ? '已解鎖座位' : '已鎖定座位');
+      } else if (sel) {
+        await moveSeat(sel, v);
+      } else {
+        check(x && !c.locks[x], '請選擇未鎖定的學生');
+        sel = v;
+        render();
+      }
+      break;
+    }
+
+    case 'shuffle':
+      commit(d => d.grid.forEach(g => {
+        let ids = rnd(g.filter(x => !d.locks[x]));
+        g.forEach((x, j) => { if (!d.locks[x]) g[j] = ids.pop(); });
+      }), '組內座位已重新洗牌');
+      break;
+
+    case 'flip':
+      reverse = !reverse;
+      sel = '';
+      pickedSlot = -1;
+      render();
+      break;
+
+    case 'preset':
+      commit(d => {
+        d.layout = getPresetLayout(d.cap.length, v);
+      }, '已套用「' + (PRESET_LABELS[v] || v) + '」教室版型');
+      break;
+
+    case 'toggleLayoutEdit':
+      layoutEdit = !layoutEdit;
+      lock = false;
+      sel = '';
+      pickedSlot = -1;
+      render();
+      break;
+
+    case 'pick-group':
+      if (!layoutEdit) return;
+      if (pickedSlot < 0) {
+        pickedSlot = i;
+        render();
+      } else {
+        swapGroupSlots(pickedSlot, i);
+      }
+      break;
+
+    case 'drop-empty': {
+      if (!layoutEdit || pickedSlot < 0) return;
+      const [tr, tc] = v.split(',').map(Number);
+      moveGroupSlotToEmpty(pickedSlot, tr, tc);
+      break;
+    }
+
+    case 'exchange':
+    case 'rotate':
+      commit(d => {
+        let x = d.pos.indexOf(+val('from')), y = d.pos.indexOf(+val('to'));
+        if (a === 'exchange') [d.pos[x], d.pos[y]] = [d.pos[y], d.pos[x]];
+        else d.pos.unshift(d.pos.pop());
+        check(Object.values(d.locks).every(([g]) => d.pos.indexOf(g) === c.pos.indexOf(g)), '含鎖定座位的組別不可整組移動，請先解鎖');
+      }, a === 'exchange' ? '已互換兩組位置' : '全班已輪替一格');
+      break;
+
+    case 'baseline':
+    case 'snapshot': {
+      if (c.grid.length && issues(c, c.grid).length) {
+        const ok = await uiConfirm({
+          title: '仍有規則衝突',
+          message: '目前座位仍有規則或相鄰衝突，確定要儲存這份破例結果嗎？',
+          confirmText: '仍然儲存'
+        });
+        if (!ok) return;
+      }
+      commit(d => {
+        let { h, ...snap } = copy(d);
+        d.h.unshift({
+          base: a === 'baseline',
+          date: (a === 'baseline' ? '課前　' : '') + new Date().toLocaleString('zh-TW'),
+          grid: copy(d.grid),
+          snap
+        });
+      }, a === 'baseline' ? '已記住課前狀態' : '已存入歷史紀錄');
+      break;
+    }
+
+    case 'drop': commit(d => d.h.splice(i, 1), '已刪除歷史紀錄'); break;
+
+    case 'restore':
+      commit(Object.assign(d => {
+        const snap = copy(d.h[i].snap), name = d.name;
+        for (const key of Object.keys(d)) if (key !== 'h') delete d[key];
+        Object.assign(d, snap, { name });
+      }, { restore: true }), '已還原歷史座位');
+      tab = 3;
+      render();
+      break;
+
+    case 'teacherPrint':
+      resetUI();
+      printState = [tab, reverse];
+      tab = 2;
+      render();
+      setTimeout(() => window.print(), 100);
+      break;
+
+    case 'start':
+    case 'project':
+    case 'print': {
+      if (issues(c, c.grid).length) {
+        const ok = await uiConfirm({
+          title: '仍有規則衝突',
+          message: '目前座位仍有規則或相鄰衝突，確定要使用目前座位進行投影／列印嗎？',
+          confirmText: '繼續使用'
+        });
+        if (!ok) return;
+      }
+      if (a === 'print') printState = [tab, reverse];
+      stage = a === 'start';
+      project = true;
+      tab = 3;
+      resetUI();
+      reverse = false;
+      render();
+      if (a === 'print') setTimeout(() => window.print(), 120);
+      break;
+    }
+
+    case 'backup':
+      db.backup = Date.now();
+      save();
+      render();
+      download('班級備份_V3_7.json', JSON.stringify(db, null, 2), 'application/json');
+      toast('已下載全部班級備份檔');
+      break;
+
+    case 'csv': {
+      let csv = ['組別,席次,座號,姓名,排名,性別'];
+      c.grid.forEach((g, j) => g.forEach((x, k) => {
+        if (x) {
+          let s = lookup(c, x);
+          csv.push([j + 1, k + 1, no(x), '"' + s.name.replace(/^[=+@-]/, "'$&").replaceAll('"', '""') + '"', s.r || '', s.g === 'U' ? '' : s.g === 'M' ? '男' : '女'].join(','));
+        }
+      }));
+      download('教師分組表_' + c.name + '.csv', '\uFEFF' + csv.join('\r\n'), 'text/csv');
+      toast('已匯出教師 CSV');
+      break;
+    }
+
+    case 'copy': {
+      let text = c.grid.map((g, j) => '第 ' + (j + 1) + ' 組　' + g.filter(Boolean).map(st).join('、')).join('\n');
+      copyTextSafe(text);
+      break;
+    }
+  }
+}
+
+/* =========================================================
+   8. Event Listeners (Click, Input, Change, Drag & Drop)
+   ========================================================= */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (el) safe(() => act(el.dataset.a, el.dataset.v));
+});
+
+document.addEventListener('input', e => {
+  if (['countN', 'countK'].includes(e.target.id)) previewSize();
+  if (e.target.id === 'query') filterRoster();
+});
+
+document.addEventListener('change', e => safe(async () => {
+  const t = e.target;
+  if (t.dataset.att) {
+    const x = +t.dataset.att;
+    attendance(t.checked ? c.abs.filter(n => n !== x) : [...c.abs, x]);
+  }
+  if (t.dataset.gender) commit(d => { lookup(d, +t.dataset.gender).g = t.value; d.grid = []; }, '性別已更新，請重新分組');
+  if(t.id==='priority')commit(d=>d.strictBalance=t.value==='strict','已更新平衡程度，下次分組生效');
+  if (t.id === 'balance') commit(d => d.balance = t.checked, t.checked ? '已啟用各組性別平衡' : '已關閉性別平衡');
+  if (t.id === 'type') toggleRule();
+  if (t.id === 'class') switchTo(+t.value);
+  if (t.id === 'method') commit(d => d.method = t.value, '已切換分組演算法');
+  if (t.id === 'avoid') commit(d => d.avoid = t.checked, t.checked ? '已啟用打散歷史同組' : '已關閉打散歷史同組');
+  if (t.id === 'depth') commit(d => d.depth = +t.value, '已更新歷史比較深度');
+  if (t.id === 'fair') commit(d => d.fair = t.checked, t.checked ? '已啟用前後左右公平輪替' : '已關閉公平輪替');
+  if (['board', 'door', 'gap'].includes(t.id)) {
+    commit(d => { d.layout[t.id] = +t.value; }, '已更新教室環境設定');
+  }
+
+  if (t.id === 'gridSize') {
+    const [r, col] = t.value.split('x').map(Number);
+    commit(d => { d.layout = resizeLayoutGrid(d.layout, r, col, d.cap.length); }, `已調整網格為 ${col} 欄 × ${r} 列`);
+  }
+  if (t.id === 'seatDir') {
+    commit(d => { d.layout.seatDir = t.value; }, '已更新組內席位排列');
+  }
+
+  if (t.id === 'file' && t.files[0]) {
+    try {
+      const text = await t.files[0].text();
+      const o = JSON.parse(text);
+      const list = o.version === 3 ? verify(o).classes : [legacy(o)];
+      const ok = await uiConfirm({
+        title: '匯入備份檔',
+        message: `偵測到 ${list.length} 個班級資料，是否以新班級匯入？（不會覆蓋現有班級）`,
+        confirmText: '確認匯入'
+      });
+      if (ok) {
+        const idx = db.classes.length;
+        db.classes.push(...list);
+        switchTo(idx);
+        toast(`成功匯入 ${list.length} 個班級`);
+      }
+    } catch (errObj) {
+      toast('無法匯入：' + errObj.message);
+    } finally {
+      t.value = '';
+    }
+  }
+}));
+
+// Drag & Drop for both Seats (normal mode) and Group Cards (layoutEdit mode)
+document.addEventListener('dragstart', e => {
+  if (layoutEdit && !project) {
+    const grp = e.target.closest('.group[data-group-slot]');
+    if (grp) {
+      dragGroupSlot = +grp.dataset.groupSlot;
+      e.dataTransfer.setData('text/plain', 'G:' + dragGroupSlot);
+      return;
+    }
+  }
+  const seat = e.target.closest('.seat[data-v]');
+  if (seat && !layoutEdit && !project) {
+    dragSeat = seat.dataset.v;
+    e.dataTransfer.setData('text/plain', 'S:' + dragSeat);
+  }
+});
+
+document.addEventListener('dragover', e => {
+  if (dragGroupSlot >= 0 && layoutEdit) {
+    const target = e.target.closest('.empty-slot[data-empty-cell], .group[data-group-slot]');
+    if (target) {
+      e.preventDefault();
+      target.classList.add('over-slot');
+    }
+    return;
+  }
+  const seat = e.target.closest('.seat[data-v]');
+  if (dragSeat && seat) {
+    e.preventDefault();
+    seat.classList.add('over');
+  }
+});
+
+document.addEventListener('dragleave', e => {
+  e.target.closest('.seat')?.classList.remove('over');
+  e.target.closest('.empty-slot, .group')?.classList.remove('over-slot');
+});
+
+document.addEventListener('drop', e => {
+  if (dragGroupSlot >= 0 && layoutEdit) {
+    const emptyEl = e.target.closest('.empty-slot[data-empty-cell]');
+    const grpEl = e.target.closest('.group[data-group-slot]');
+    if (emptyEl) {
+      e.preventDefault();
+      emptyEl.classList.remove('over-slot');
+      const [tr, tc] = emptyEl.dataset.emptyCell.split(',').map(Number);
+      const fromSlot = dragGroupSlot;
+      dragGroupSlot = -1;
+      safe(() => moveGroupSlotToEmpty(fromSlot, tr, tc));
+    } else if (grpEl) {
+      e.preventDefault();
+      grpEl.classList.remove('over-slot');
+      const toSlot = +grpEl.dataset.groupSlot;
+      const fromSlot = dragGroupSlot;
+      dragGroupSlot = -1;
+      safe(() => swapGroupSlots(fromSlot, toSlot));
+    }
+    return;
+  }
+
+  const seat = e.target.closest('.seat[data-v]');
+  if (seat && dragSeat && !project && !layoutEdit) {
+    e.preventDefault();
+    seat.classList.remove('over');
+    const from = dragSeat;
+    dragSeat = '';
+    safe(() => moveSeat(from, seat.dataset.v));
+  }
+});
+
+document.addEventListener('dragend', () => {
+  dragSeat = '';
+  dragGroupSlot = -1;
+  document.querySelectorAll('.over, .over-slot').forEach(el => el.classList.remove('over', 'over-slot'));
+});
+
+window.addEventListener('afterprint', () => {
+  if (printState) {
+    [tab, reverse] = printState;
+    printState = null;
+    project = false;
+    stage = false;
+    render();
+  }
+});
+
+// Initialize Application
+save();
+render();
+</script>
 </body>
 </html>
