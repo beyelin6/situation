@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bee 老師智慧班級經營系統 V3.7 空白版</title>
+<title>Bee 老師智慧班級經營系統 V3.7.2 空白版</title>
 <style>
 /* =========================================================
    1. Design Tokens & Base Reset (100% Offline, Modern UI)
@@ -1057,7 +1057,7 @@ function getPresetLayout(k, preset = 'u') {
       rows:  { rows: 1, cols: 4, coords: [[0,0],[0,1],[0,2],[0,3]] }
     },
     5: {
-      u:     { rows: 3, cols: 3, coords: [[2,0],[1,0],[0,1],[1,2],[2,2]] },
+      u:     { rows: 3, cols: 3, coords: [[2,2],[1,2],[0,1],[1,0],[2,0]] },
       grid:  { rows: 2, cols: 3, coords: [[1,0],[0,0],[0,1],[0,2],[1,2]] },
       wings: { rows: 3, cols: 3, coords: [[2,0],[1,0],[0,0],[1,2],[2,2]] },
       rows:  { rows: 1, cols: 5, coords: [[0,0],[0,1],[0,2],[0,3],[0,4]] }
@@ -1188,12 +1188,23 @@ function seatOrderIndex(d, g, j) {
  * y: 0 (back of room) -> rows (front / podium)
  * x: 0 (left) -> cols (right)
  */
+// 第 2、4 組的第五席靠外側。以教師視角決定欄位，再翻轉投影。
+function outerColumn(d,g){
+  if(d.cap.length!==5 || (g!==1 && g!==3) || d.cap[g]!==5) return null;
+  const x=d.layout.coords[d.pos.indexOf(g)][1];
+  const middle=(d.layout.cols-1)/2;
+  return x===middle ? null : Number(x>middle);
+}
+function physicalIndex(d,g,j){
+  const i=seatOrderIndex(d,g,j);
+  return i===4 && groupCols(d,g)===2 && outerColumn(d,g)===1 ? 5 : i;
+}
 function seatCoord(d, g, j) {
   const slotIdx = d.pos.indexOf(g);
   const [row, col] = d.layout.coords[slotIdx] || [0, 0];
   const w = groupCols(d, g);
   const n = d.cap[g];
-  const idx = seatOrderIndex(d, g, j);
+  const idx = physicalIndex(d, g, j);
   return [
     col + (idx % w + 0.5) / w,
     row + (Math.floor(idx / w) + 0.5) / Math.ceil(n / w)
@@ -1312,7 +1323,7 @@ function adjacent(d, grid) {
     if (g < 0 || h < 0) continue;
     let j = grid[g].indexOf(a), k = grid[h].indexOf(b);
     let [x, y] = seatCoord(d, g, j), [u, v] = seatCoord(d, h, k);
-    let oj = seatOrderIndex(d, g, j), ok = seatOrderIndex(d, h, k);
+    let oj = physicalIndex(d, g, j), ok = physicalIndex(d, h, k);
     let w = groupCols(d, g);
     const isAdj = g === h
       ? Math.abs(Math.floor(oj / w) - Math.floor(ok / w)) + Math.abs(oj % w - ok % w) === 1
@@ -1668,9 +1679,33 @@ let tab = 3, sel = '', lock = false, project = false, stage = false, printState 
 let layoutEdit = false, pickedSlot = -1, dragGroupSlot = -1;
 let undo = [], redo = [], dragSeat = '', edit = 0, reverse = false, search = '';
 
+// 從講臺看向學生，右前開始編號。僅修正舊版五組 U 型。
+function fix402(d){
+ if(d.cap.length!==5||d.layout?.preset!=='u'||JSON.stringify(d.layout.coords)!=='[[2,0],[1,0],[0,1],[1,2],[2,2]]')return;
+ const rev=a=>a.slice().reverse();
+ if(d.grid.length){
+   d.cap=rev(d.cap); d.grid=rev(d.grid);
+   if(d.desks)d.desks=rev(d.desks);
+   d.layout.turn=rev(d.layout.turn);
+   d.pos=rev(d.pos).map(g=>4-g);
+   for(const lock of Object.values(d.locks))lock[0]=4-lock[0];
+   for(const rule of d.rules)if(rule[0]==='at')rule[2]=4-rule[2];
+ }else d.pos=rev(d.pos).map(g=>4-g);
+ d.layout.coords=rev(d.layout.coords);
+}
 function verify(o) {
   check(o && o.version === 3 && Array.isArray(o.classes) && Number.isInteger(o.i) && o.classes[o.i], '存檔版本或內容有誤');
-  o.classes.forEach(cls => validate(ensureLayout(cls)));
+  o.classes.forEach(cls => {
+    validate(ensureLayout(cls));
+    fix402(cls);
+    for(const h of cls.h)if(h.snap){fix402(h.snap);h.grid=copy(h.snap.grid)}
+    if(cls.template?.layout?.preset==='u'&&JSON.stringify(cls.template.layout.coords)==='[[2,0],[1,0],[0,1],[1,2],[2,2]]'){
+      cls.template.layout.coords.reverse();
+      cls.template.pos=cls.template.pos.slice().reverse().map(g=>4-g);
+      if(cls.template.layout.turn)cls.template.layout.turn.reverse();
+    }
+    validate(cls);
+  });
   return o;
 }
 
@@ -2109,10 +2144,13 @@ function renderGroupCard(g, slotIdx, { flip, conf, isAnalysis, isFloorplan }) {
           const isLocked = id && c.locks[id];
           const isLeader = !project && id && c.leaders?.includes(id);
           const isSingle = w === 2 && a.length % 2 === 1 && (flip ? q === 0 : q === a.length - 1);
+          const outer=isSingle ? outerColumn(c,g) : null;
+          const singleStyle=outer===null ? 'grid-column:1/-1;justify-self:center;width:62%' :
+            'grid-row:'+(flip?1:3)+';grid-column:'+(flip?2-outer:outer+1)+';width:100%';
           const seatDisabled = project || layoutEdit;
           return `<button type="button"
             class="seat ${!id ? 'empty-seat ' : ''}${!project && isLocked ? 'locked ' : ''}${sel === v ? 'pick' : ''}"
-            style="${isSingle ? 'grid-column:1/-1;justify-self:center;width:62%' : ''}"
+            style="${isSingle ? singleStyle : ''}"
             ${seatDisabled ? 'tabindex="-1"' : `data-a="seat" data-v="${v}" draggable="${!!(id && !isLocked && !lock)}"`}>
             ${id
               ? `${!project && isLocked ? ICONS.lock : ''}${isLeader ? '<span class="leader-star" title="組長">★</span>' : ''}<span class="sno">${no(id)}</span><span>${esc(lookup(c, id).name)}</span>`
@@ -2393,7 +2431,7 @@ function render() {
     <header class="topbar">
       ${choose('class', db.classes.map((o, i) => opt(i, o.name, db.i)).join(''))}
       ${btn('new', '＋', 'ghost sm')}
-      <h1>Bee 老師智慧班級經營系統 <span class="brand-badge">V3.7 空白版</span></h1>
+      <h1>Bee 老師智慧班級經營系統 <span class="brand-badge">V3.7.2 空白版</span></h1>
       ${btn('project', ICONS.project + ' 學生投影', 'primary end', '', !c.grid.length)}
     </header>
     <nav class="tabs">
@@ -3012,7 +3050,7 @@ async function act(a, v) {
       db.backup = Date.now();
       save();
       render();
-      download('班級備份_V3_7.json', JSON.stringify(db, null, 2), 'application/json');
+      download('班級備份_V3_7_1.json', JSON.stringify(db, null, 2), 'application/json');
       toast('已下載全部班級備份檔');
       break;
 
