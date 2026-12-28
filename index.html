@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bee 老師智慧班級經營系統 V3.7</title>
+<title>Bee 老師智慧班級經營系統 V3.7 空白版</title>
 <style>
 /* =========================================================
    1. Design Tokens & Base Reset (100% Offline, Modern UI)
@@ -854,30 +854,7 @@ body.project .group-title {
 /* =========================================================
    1. Sample Data & Offline SVG Icons
    ========================================================= */
-const SAMPLE_STUDENTS = [
-  { id: 1, seatNumber: '01', name: '王俊傑', score: 1, gender: 'M' },
-  { id: 2, seatNumber: '02', name: '李佳穎', score: 2, gender: 'F' },
-  { id: 3, seatNumber: '03', name: '張凱翔', score: 3, gender: 'M' },
-  { id: 4, seatNumber: '04', name: '陳思妤', score: 4, gender: 'F' },
-  { id: 5, seatNumber: '05', name: '林子軒', score: 5, gender: 'M' },
-  { id: 6, seatNumber: '06', name: '黃怡君', score: 6, gender: 'F' },
-  { id: 7, seatNumber: '07', name: '吳冠宇', score: 7, gender: 'M' },
-  { id: 8, seatNumber: '08', name: '劉雅婷', score: 8, gender: 'F' },
-  { id: 9, seatNumber: '09', name: '蔡宗翰', score: 9, gender: 'M' },
-  { id: 10, seatNumber: '10', name: '楊佩蓉', score: 10, gender: 'F' },
-  { id: 11, seatNumber: '11', name: '許家瑋', score: 11, gender: 'M' },
-  { id: 12, seatNumber: '12', name: '鄭巧涵', score: 12, gender: 'F' },
-  { id: 13, seatNumber: '13', name: '謝承恩', score: 13, gender: 'M' },
-  { id: 14, seatNumber: '14', name: '郭欣怡', score: 14, gender: 'F' },
-  { id: 15, seatNumber: '15', name: '曾建豪', score: 15, gender: 'M' },
-  { id: 16, seatNumber: '16', name: '邱敏萱', score: 16, gender: 'F' },
-  { id: 17, seatNumber: '17', name: '廖偉倫', score: 17, gender: 'M' },
-  { id: 18, seatNumber: '18', name: '賴詩涵', score: 18, gender: 'F' },
-  { id: 19, seatNumber: '19', name: '徐宇辰', score: 19, gender: 'M' },
-  { id: 20, seatNumber: '20', name: '周佩芬', score: 20, gender: 'F' },
-  { id: 21, seatNumber: '21', name: '葉庭宇', score: 21, gender: 'M' },
-  { id: 22, seatNumber: '22', name: '蘇若晴', score: 22, gender: 'F' }
-];
+
 
 // 8 harmonious pastel group palettes (bg, border, accent)
 const GROUP_THEMES = [
@@ -1651,12 +1628,7 @@ function solve(c) {
   return result;
 }
 
-function demo() {
-  let c = fresh('402 班（示範）');
-  c.p = SAMPLE_STUDENTS.map(x => student(x.seatNumber, x.name, x.score, x.gender));
-  c.grid = solve(c);
-  return c;
-}
+
 
 function legacy(o) {
   let c = fresh('舊版匯入');
@@ -1680,7 +1652,7 @@ function legacy(o) {
 /* =========================================================
    5. Application State & Persistence
    ========================================================= */
-const STORAGE_KEY = 'classroom.v37.tw';
+const STORAGE_KEY = 'classroom.v37.blank.tw';
 let migrationNote = '';
 const TABS = [
   { label: '名單與出席', icon: 'users' },
@@ -1704,34 +1676,14 @@ function verify(o) {
 
 try {
   let raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) {
-    const prior=localStorage.getItem('classroom.v36.tw');
-    if(prior){
-      try{
-        verify(JSON.parse(prior));
-        raw=prior;
-        migrationNote='已複製 V3.6 班級，舊版資料仍保留。';
-      }catch{migrationNote='V3.6 資料無法自動讀取，請從舊版匯出 JSON 再匯入。'}
-    }
-  }
-  if (!raw) {
-    const old = [];
-    for (const key of ['classroom.v3.tw', 'classroom.v31.tw']) {
-      let value = localStorage.getItem(key);
-      if (value) {
-        try { old.push(...verify(JSON.parse(value)).classes); }
-        catch { migrationNote = '部分舊版資料無法自動讀取，請從原版下載 JSON 備份後匯入。'; }
-      }
-    }
-    if (old.length) raw = JSON.stringify({ version: 3, i: 0, classes: old });
-  }
-  db = raw ? verify(JSON.parse(raw)) : { version: 3, i: 0, classes: [demo()] };
+  db = raw ? verify(JSON.parse(raw)) : { version: 3, i: 0, classes: [fresh('402 班')] };
 } catch (e) {
   blocked = true;
   err = '無法讀取原存檔，已暫停寫入以保護原資料，請先下載備份。';
-  db = { version: 3, i: 0, classes: [demo()] };
+  db = { version: 3, i: 0, classes: [fresh('402 班')] };
 }
 let c = db.classes[db.i];
+if(!c.p.length)tab=0;
 
 function save() {
   if (!blocked) {
@@ -1974,7 +1926,7 @@ function rosterPage() {
       <hr>
       <h2>從 Excel / 試算表批次貼上</h2>
       <p><small>每人一行，可貼上<b>座號、姓名、性別</b>或<b>座號、姓名、排名、性別</b>。排名可留空，支援 Tab、逗號、空格。</small></p>
-      <textarea id="bulk" rows="6" placeholder="01 王小明 男&#10;02 林小美 女"></textarea>
+      <textarea id="bulk" rows="6" placeholder="請貼上座號、姓名、性別（排名選填）"></textarea>
       <div class="row">
         ${choose('mode', opt(0, '追加至現有名單') + opt(1, '取代全班（重設規則與歷史）'))}
         ${btn('bulk', '檢查並匯入', 'primary')}
@@ -1983,7 +1935,6 @@ function rosterPage() {
       <p><small>調整出席或新增學生後需重新分組。學生缺席期間會暫停套用其鎖定與限制規則。</small></p>
       <div class="row">
         ${btn('clear', '清空此班資料', 'warn')}
-        ${btn('sample', '另建 402 示範班', 'ghost')}
         ${btn('baseline', '記住課前狀態', 'ghost')}
         ${btn('resume', '回到課前狀態', 'amber', '', !c.h.some(x => x.base))}
       </div>
@@ -2395,7 +2346,7 @@ function backupPage() {
 
     <article>
       <h2>匯入備份檔</h2>
-      <p><small>相容 V3.0～V3.7 與舊版 V2 備份 JSON。若舊班級未自動出現，請從舊版下載 JSON 再匯入。匯入時會以新班級加入，不會覆蓋現有班級資料。</small></p>
+      <p><small>相容 V3.0～V3.7 與舊版 V2 備份 JSON。空白版不會自動載入舊班級。如需沿用，請從舊版下載 JSON 再匯入。匯入時會以新班級加入，不會覆蓋現有班級資料。</small></p>
       <div class="row"><input type="file" accept=".json" id="file" style="width:100%"></div>
       <hr>
       <h3>隱私與投影說明</h3>
@@ -2442,7 +2393,7 @@ function render() {
     <header class="topbar">
       ${choose('class', db.classes.map((o, i) => opt(i, o.name, db.i)).join(''))}
       ${btn('new', '＋', 'ghost sm')}
-      <h1>Bee 老師智慧班級經營系統 <span class="brand-badge">V3.7</span></h1>
+      <h1>Bee 老師智慧班級經營系統 <span class="brand-badge">V3.7 空白版</span></h1>
       ${btn('project', ICONS.project + ' 學生投影', 'primary end', '', !c.grid.length)}
     </header>
     <nav class="tabs">
@@ -2750,10 +2701,7 @@ async function act(a, v) {
       break;
     }
 
-    case 'sample':
-      switchTo(db.classes.push(demo()) - 1);
-      toast('已建立 402 示範班');
-      break;
+
 
     case 'deleteClass': {
       const ok = await uiConfirm({
