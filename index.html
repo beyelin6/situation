@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bee 老師智慧班級經營系統 V3.7.2 空白版</title>
+<title>Bee 老師智慧班級經營系統 V3.7.3 空白版</title>
 <style>
 /* =========================================================
    1. Design Tokens & Base Reset (100% Offline, Modern UI)
@@ -2143,14 +2143,18 @@ function renderGroupCard(g, slotIdx, { flip, conf, isAnalysis, isFloorplan }) {
           const v = g + ',' + j;
           const isLocked = id && c.locks[id];
           const isLeader = !project && id && c.leaders?.includes(id);
-          const isSingle = w === 2 && a.length % 2 === 1 && (flip ? q === 0 : q === a.length - 1);
-          const outer=isSingle ? outerColumn(c,g) : null;
-          const singleStyle=outer===null ? 'grid-column:1/-1;justify-self:center;width:62%' :
-            'grid-row:'+(flip?1:3)+';grid-column:'+(flip?2-outer:outer+1)+';width:100%';
+          // 每席明確指定行、欄，保留翻轉後的走道空格。
+          const index = isFloorplan ? physicalIndex(c,g,j) : q;
+          const row = Math.floor(index/w), col = index%w;
+          const viewRow = flip ? Math.ceil(a.length/w)-row : row+1;
+          const viewCol = flip ? w-col : col+1;
+          const centered = w===2 && a.length%2===1 && targetIdx===a.length-1 && outerColumn(c,g)===null;
+          const seatStyle = 'grid-row:'+viewRow+';grid-column:'+
+            (centered ? '1/-1;justify-self:center;width:62%' : viewCol);
           const seatDisabled = project || layoutEdit;
           return `<button type="button"
             class="seat ${!id ? 'empty-seat ' : ''}${!project && isLocked ? 'locked ' : ''}${sel === v ? 'pick' : ''}"
-            style="${isSingle ? singleStyle : ''}"
+            style="${seatStyle}"
             ${seatDisabled ? 'tabindex="-1"' : `data-a="seat" data-v="${v}" draggable="${!!(id && !isLocked && !lock)}"`}>
             ${id
               ? `${!project && isLocked ? ICONS.lock : ''}${isLeader ? '<span class="leader-star" title="組長">★</span>' : ''}<span class="sno">${no(id)}</span><span>${esc(lookup(c, id).name)}</span>`
@@ -2431,7 +2435,7 @@ function render() {
     <header class="topbar">
       ${choose('class', db.classes.map((o, i) => opt(i, o.name, db.i)).join(''))}
       ${btn('new', '＋', 'ghost sm')}
-      <h1>Bee 老師智慧班級經營系統 <span class="brand-badge">V3.7.2 空白版</span></h1>
+      <h1>Bee 老師智慧班級經營系統 <span class="brand-badge">V3.7.3 空白版</span></h1>
       ${btn('project', ICONS.project + ' 學生投影', 'primary end', '', !c.grid.length)}
     </header>
     <nav class="tabs">
